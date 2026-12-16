@@ -48,7 +48,7 @@ const personajes = obtenerPersonajes();
 
   /*
    * Parado sobre la línea del pie. El tamaño lo define Contacto (--alto-personaje y
-   * --ancho-personaje); max-height lo mantiene por debajo de la hoja de la sección.
+   * --ancho-personaje); max-height evita que se salga por arriba de la sección.
    */
   @media (min-width: 75em) {
     .personaje {
@@ -58,7 +58,7 @@ const personajes = obtenerPersonajes();
       display: block;
       width: var(--ancho-personaje);
       height: var(--alto-personaje);
-      max-height: calc(100% - var(--espacio-seccion) - 72px);
+      max-height: calc(100% - 32px);
       pointer-events: none;
     }
   }

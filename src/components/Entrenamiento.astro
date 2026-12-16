@@ -1,39 +1,37 @@
 ---
 import { perfil } from '../data/perfil';
-import EncabezadoSeccion from './EncabezadoSeccion.astro';
 import FondoSeccion from './FondoSeccion.astro';
-import Hoja from './Hoja.astro';
+import Sable from './Sable.astro';
 
-const { entrenamiento } = perfil;
-/** Las hojas de cada nivel se encienden escalonadas, como en v3. */
+const { entrenamiento, secciones } = perfil;
+/** Los sables de cada nivel se encienden escalonados. */
 const RETRASO_ENTRE_NIVELES = 0.15;
 ---
 
 <section id="entrenamiento" class="seccion" aria-labelledby="entrenamiento-titulo">
   <FondoSeccion nombre="entrenamiento" />
   <div class="contenedor seccion__interior capa-contenido">
-    <EncabezadoSeccion seccion={perfil.secciones.entrenamiento} idTitulo="entrenamiento-titulo">
-      <p class="entrenamiento__bajada">{entrenamiento.subtitulo}</p>
-    </EncabezadoSeccion>
+    <h2 id="entrenamiento-titulo" class="titulo">
+      {secciones.entrenamiento.titulo}
+    </h2>
 
     <ul class="niveles">
       {entrenamiento.niveles.map((nivel, indice) => (
         <li class="nivel">
-          <p class="nivel__cabecera">
-            <span>Nivel {nivel.numero}</span>
-            <span>{nivel.descripcion}</span>
-          </p>
-          <h3 class="nivel__rango">{nivel.rango}</h3>
-          <div class="nivel__pista">
-            <Hoja variante="nivel" largo={nivel.largo} retraso={indice * RETRASO_ENTRE_NIVELES} />
+          {nivel.largo !== undefined && (
+            <Sable variante="nivel" largo={nivel.largo} retraso={indice * RETRASO_ENTRE_NIVELES} />
+          )}
+          <div class="nivel__fila">
+            <div class="nivel__nombre">
+              <h3 class="nivel__rango">{nivel.rango}</h3>
+              <p class="nivel__descripcion">{nivel.descripcion}</p>
+            </div>
+            <ul class="lista-comas nivel__habilidades" aria-label={`Habilidades: ${nivel.rango}`}>
+              {nivel.habilidades.map((habilidad) => (
+                <li>{habilidad}</li>
+              ))}
+            </ul>
           </div>
-          <ul class="lista-chips" aria-label={`Habilidades: ${nivel.rango}`}>
-            {nivel.habilidades.map((habilidad) => (
-              <li class:list={['chip', { 'chip--entrenando': nivel.enEntrenamiento }]}>
-                {habilidad}
-              </li>
-            ))}
-          </ul>
         </li>
       ))}
     </ul>
@@ -41,19 +39,11 @@ const RETRASO_ENTRE_NIVELES = 0.15;
 </section>
 
 <style>
-  .entrenamiento__bajada {
-    max-width: 52ch;
-    margin-top: 18px;
-    font-size: 18px;
-    line-height: 1.6;
-    color: var(--texto-88);
-  }
-
   .niveles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: clamp(16px, 2vw, 24px);
-    margin: clamp(36px, 4vw, 56px) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 6vw, 80px);
+    margin: clamp(40px, 5vw, 64px) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -61,37 +51,45 @@ const RETRASO_ENTRE_NIVELES = 0.15;
   .nivel {
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    padding: clamp(24px, 2.6vw, 36px);
-    border: 1px solid var(--borde-14);
-    border-radius: var(--radio-tarjeta);
-    background: var(--color-tarjeta);
+    gap: 24px;
   }
 
-  .nivel__cabecera {
+  .nivel__fila {
+    display: grid;
+    gap: 14px 48px;
+  }
+
+  .nivel__nombre {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 6px 16px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--texto-75);
+    flex-direction: column;
+    gap: 6px;
   }
 
   .nivel__rango {
     font-family: var(--font-titulo);
-    font-size: clamp(22px, 2vw, 28px);
+    font-size: clamp(22px, 2.2vw, 30px);
     font-weight: 700;
-    letter-spacing: 0.06em;
+    line-height: 1.1;
     text-transform: uppercase;
     color: var(--color-dorado);
   }
 
-  .nivel__pista {
-    height: 4px;
-    border-radius: 4px;
-    background: rgb(243 238 231 / 0.08);
+  .nivel__descripcion {
+    font-size: 16px;
+    color: var(--texto-78);
+  }
+
+  .nivel__habilidades {
+    max-width: 34ch;
+    font-size: clamp(20px, 2.1vw, 29px);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  @media (min-width: 48em) {
+    .nivel__fila {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+      align-items: baseline;
+    }
   }
 </style>

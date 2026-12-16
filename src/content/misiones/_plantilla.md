@@ -23,7 +23,7 @@ stack: ['Java', 'Spring', 'MySQL']
 # demo: 'https://tu-demo.com'
 # imagen: '../../assets/misiones/mi-proyecto.webp'
 # imagenAlt: 'Qué se ve en la imagen'
-# Posición en la lista (menor = primero). "Misión 01, 02…" sale de esta posición.
+# Posición en la lista (menor = primero).
 orden: 4
 # true = solo se ve con npm run dev. Pasalo a false para publicarla.
 borrador: true
@@ -35,8 +35,8 @@ Contá cómo resuelve el problema: qué construiste y cómo responde a lo que pl
 
 ### Qué hace
 
-- Una funcionalidad concreta.
-- Otra funcionalidad.
+- Arrancá cada viñeta con un verbo: "Registra cada pedido con su estado".
+- Contá una cosa concreta por viñeta, sin título en negrita adelante.
 
 ### Por qué elegí esta tecnología
 

@@ -2,7 +2,7 @@
  * Intro con texto en perspectiva (réplica de la línea de tiempo de "Intro" en v3).
  *
  * - Modo "superpuesta": overlay de la home. Se abre sola una vez por sesión (lo decide
- *   un script inline antes del primer pintado) o con el botón "▶ Ver intro".
+ *   un script inline antes del primer pintado) o con el botón "Ver intro".
  * - Modo "sola": página /intro. Al terminar muestra "Fin de la intro".
  *
  * El nombre que se aleja se dibuja en el canvas: si fuera texto HTML, al aparecer grande
@@ -133,7 +133,7 @@ class Intro {
     }
   }
 
-  /** Relanza la intro desde el botón "▶ Ver intro". */
+  /** Relanza la intro desde el botón "Ver intro". */
   private abrir(): void {
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.documentElement.dataset.intro = 'abierta';

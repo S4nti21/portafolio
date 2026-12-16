@@ -21,12 +21,12 @@ Tiene dos roles: **producción**, para cargar y actualizar pedidos y préstamos 
 
 ### Qué hace
 
-- **Pedidos** con estados (Pendiente, Completado, Entregado o Cancelado), edición y sincronización en tiempo real entre dispositivos.
-- **Historial** con filtros y purga automática de registros antiguos.
-- **Préstamo de espadas**: quién tiene cada una, su devolución y el recordatorio por WhatsApp.
-- **Cuentas corrientes de mayoristas**: saldo, historial de movimientos, pedidos con precios editables, registro de pagos y remitos en PDF. Los movimientos no se borran: se anulan con un motivo, así queda trazabilidad completa.
-- **Inicio con resumen semanal**: pedidos por estado y préstamos activos y devueltos, de un vistazo.
-- **PWA instalable**, que funciona sin conexión.
+- Registra cada pedido con su estado (Pendiente, Completado, Entregado o Cancelado), deja editarlo y sincroniza los cambios en tiempo real entre dispositivos.
+- Guarda un historial con filtros y borra los registros antiguos de forma automática.
+- Lleva la cuenta de quién tiene cada espada, registra su devolución y tiene listo el recordatorio por WhatsApp.
+- Maneja las cuentas corrientes de los mayoristas: saldo, movimientos, pedidos con precios editables, pagos y remitos en PDF. Los movimientos no se borran: se anulan con un motivo, así queda trazabilidad completa.
+- Resume la semana en la pantalla de inicio: pedidos por estado y préstamos activos y devueltos.
+- Se instala como PWA y funciona sin conexión.
 
 ### Por qué una PWA
 
@@ -34,4 +34,4 @@ En planta, los celulares y tablets están expuestos a humedad, suciedad y uso ru
 
 ## Lo que aprendí
 
-Es mi primer proyecto en producción real, y lo hice para el negocio de mi familia. Antes de escribir una línea de código tuve que entender el proceso de punta a punta, y me llevo que las decisiones técnicas se piensan para el contexto en el que se usa la app, no solo para la demo. Seguro hay mucho margen de mejora y es el primer paso de un camino largo, pero estoy orgulloso de que hoy se use todos los días.
+Es mi primer proyecto en producción real, y lo hice para el negocio de mi familia. Antes de escribir una línea de código tuve que entender todo el proceso, y me llevo que las decisiones técnicas se piensan para el contexto en el que se usa la app, no solo para la demo. Seguro hay mucho margen de mejora y es el primer paso de un camino largo, pero estoy orgulloso de que hoy se use todos los días.

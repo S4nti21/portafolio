@@ -1,0 +1,97 @@
+---
+/**
+ * Sable de luz: empuñadura en SVG y una hoja blanca con resplandor del color de energía,
+ * que se enciende (scaleX 0 → 1) cuando entra en pantalla. Ver src/scripts/hojas.ts.
+ */
+interface Props {
+  /**
+   * - hero: el del inicio, grande.
+   * - nivel: el de cada nivel de Entrenamiento.
+   */
+  variante: 'hero' | 'nivel';
+  /** Largo del sable entero, de 0 a 1, respecto del ancho disponible. */
+  largo?: number;
+  /** Retraso del encendido, en segundos. */
+  retraso?: number;
+}
+
+const { variante, largo = 1, retraso = 0 } = Astro.props;
+const estilo = `--largo: ${Math.round(largo * 100)}%; --retraso: ${retraso}s;`;
+---
+
+<div class:list={['sable', `sable--${variante}`]} style={estilo} aria-hidden="true">
+  <svg class="sable__empunadura" viewBox="0 0 132 26" focusable="false">
+    <g fill="#8d9199">
+      <rect x="0" y="6" width="10" height="14" rx="3"></rect>
+      <rect x="84" y="5" width="30" height="16" rx="2"></rect>
+      <path d="M114 3h14l4 3v14l-4 3h-14z"></path>
+    </g>
+    <rect x="10" y="3" width="74" height="20" rx="3" fill="#2b2d33"></rect>
+    <g fill="#50545d">
+      <rect x="20" y="3" width="5" height="20"></rect>
+      <rect x="33" y="3" width="5" height="20"></rect>
+      <rect x="46" y="3" width="5" height="20"></rect>
+      <rect x="59" y="3" width="5" height="20"></rect>
+    </g>
+    <rect x="92" y="0" width="14" height="6" rx="2" fill="#c9ccd2"></rect>
+    <path d="M86 9h26M86 17h26" stroke="#5d6169" stroke-width="2"></path>
+  </svg>
+  <span class="sable__pista">
+    <span class="sable__hoja" data-hoja={variante}></span>
+  </span>
+</div>
+
+<script>
+  import { iniciarHojas } from '../scripts/hojas';
+
+  iniciarHojas();
+</script>
+
+<style>
+  .sable {
+    --alto-empunadura: 16px;
+    --grosor: 4px;
+    display: flex;
+    align-items: center;
+    width: var(--largo);
+  }
+
+  .sable--hero {
+    --alto-empunadura: clamp(16px, 2.6vw, 30px);
+    --grosor: clamp(4px, 0.55vw, 7px);
+  }
+
+  .sable__empunadura {
+    flex: none;
+    width: auto;
+    height: var(--alto-empunadura);
+  }
+
+  .sable__pista {
+    flex: 1;
+    display: flex;
+  }
+
+  .sable__hoja {
+    width: 100%;
+    height: var(--grosor);
+    border-radius: 0 999px 999px 0;
+    background: var(--color-blanco);
+    box-shadow: var(--brillo-hoja);
+    transform-origin: left center;
+    transition:
+      transform 1.3s var(--curva-hoja) var(--retraso),
+      box-shadow 0.5s;
+  }
+
+  /* Solo se apagan si hay JS para volver a encenderlas. */
+  :global(.js) .sable__hoja:not([data-encendida]) {
+    transform: scaleX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .sable__hoja:not([data-encendida]) {
+      transform: none;
+    }
+  }
+</style>

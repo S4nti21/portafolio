@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   // Salidas generadas, dependencias y referencias que no son código del sitio.
-  globalIgnores(['dist/', '.astro/', 'node_modules/', 'diseno/', 'cv/', 'public/']),
+  globalIgnores(['dist/', '.astro/', 'node_modules/', '.claude/', 'diseno/', 'cv/', 'public/']),
 
   js.configs.recommended,
   tseslint.configs.strict,

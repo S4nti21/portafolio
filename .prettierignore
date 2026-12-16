@@ -1,6 +1,7 @@
 dist/
 .astro/
 node_modules/
+.claude/
 /diseno/
 /cv/
 public/

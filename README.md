@@ -4,7 +4,7 @@ Portafolio personal de **Santiago Weidmann**, desarrollador de software Jr. (Jav
 
 - **Sitio estático** con [Astro](https://astro.build) 7 y TypeScript en modo estricto.
 - **CSS propio** con custom properties, sin frameworks de UI ni librerías de animación.
-- **JavaScript solo donde hace falta**: el campo estelar, la intro, el selector de energía, el encendido de las hojas y el personaje de Contacto.
+- **JavaScript solo donde hace falta**: el campo estelar, la intro, el selector de energía, el encendido de los sables y el personaje de Contacto.
 - **Accesible**:
   - Se usa entero con teclado y tiene contraste AA.
   - Respeta "reducir movimiento".
@@ -45,7 +45,7 @@ src/
 ├─ content/misiones/    ← una misión (proyecto) por archivo .md
 ├─ assets/              ← foto, fondos opcionales, imágenes de misiones, personajes y la fuente Star Jedi
 ├─ components/          ← secciones y piezas de la interfaz
-├─ scripts/             ← campo estelar, intro, energía, hojas y personaje (TypeScript)
+├─ scripts/             ← campo estelar, intro, energía, sables y personaje (TypeScript)
 ├─ styles/              ← tokens.css (colores, fuentes y medidas) y global.css
 ├─ layouts/Base.astro   ← <head>, fuentes, SEO y fondo de estrellas
 └─ pages/               ← inicio, /intro, /misiones/[slug], 404 y robots.txt
@@ -58,17 +58,18 @@ Las carpetas `diseno/` y `cv/` son referencias locales: el diseño original y el
 
 Todo el contenido está en **`src/data/perfil.ts`**, salvo las misiones. El archivo está tipado: si falta un campo o un nombre está mal escrito, te avisan el editor y `npm run check`.
 
-| Bloque                         | Qué cambia                                                                                                                |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `nombre`, `rol`, `tecnologias` | Nombre y subtítulo del inicio. También se usan para el SEO.                                                               |
-| `ubicacion`                    | Coordenadas que aparecen al pie del inicio. La ciudad y la región se usan en los datos para buscadores.                   |
-| `secciones`                    | Número romano, etiqueta, título y texto del menú de cada sección.                                                         |
-| `hero`                         | Pastilla superior, bajada, botones e indicación de scroll del inicio.                                                     |
-| `historia`                     | Cita, texto, datos (base, formación, idiomas y estado) y texto alternativo de la foto.                                    |
-| `entrenamiento`                | Niveles y habilidades. `largo` va de 0 a 1 y es el largo de la hoja. `enEntrenamiento: true` muestra los chips punteados. |
-| `contacto`                     | Email, LinkedIn, GitHub, CV y teléfono.                                                                                   |
-| `intro`                        | Textos de la intro.                                                                                                       |
-| `seo`                          | Título y descripción para buscadores y redes.                                                                             |
+| Bloque          | Qué cambia                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `nombre`, `rol` | El nombre del inicio y el rol que leen los buscadores. El tamaño del nombre está medido para "Santiago Weidmann": si lo cambiás, ajustá `.hero__nombre` en `Hero.astro`. |
+| `ubicacion`     | Ciudad, región y país para los datos de buscadores.                                                                                                                      |
+| `secciones`     | Título de cada sección y texto del menú.                                                                                                                                 |
+| `hero`          | Presentación y botones del inicio.                                                                                                                                       |
+| `historia`      | Frase destacada, texto, datos y texto alternativo de la foto.                                                                                                            |
+| `entrenamiento` | Niveles y habilidades. `largo` va de 0 a 1 y es el largo del sable. Un nivel sin `largo` se muestra sin sable.                                                           |
+| `misiones`      | Texto que va debajo del título de Misiones.                                                                                                                              |
+| `contacto`      | Email, LinkedIn, GitHub, CV y teléfono.                                                                                                                                  |
+| `intro`         | Textos de la intro.                                                                                                                                                      |
+| `seo`           | Título y descripción para buscadores y redes.                                                                                                                            |
 
 Otros cambios frecuentes:
 
@@ -89,19 +90,19 @@ Cada archivo `.md` de `src/content/misiones/` es una misión. El nombre del arch
 1. Copiá `src/content/misiones/_plantilla.md` y renombralo, por ejemplo, a `mi-proyecto.md`. Los archivos que empiezan con `_` no se publican.
 2. Completá el frontmatter:
 
-   | Campo                    | ¿Obligatorio? | Qué es                                                                               |
-   | ------------------------ | ------------- | ------------------------------------------------------------------------------------ |
-   | `titulo`                 | Sí            | Nombre real del proyecto.                                                            |
-   | `codigo`                 | Sí            | Nombre en clave que se ve grande. Va en mayúsculas, por ejemplo `ÓRBITA`.            |
-   | `anio`                   | Sí            | Año, como número.                                                                    |
-   | `categoria`              | Sí            | Tipo de proyecto.                                                                    |
-   | `resumen`                | Sí            | Una línea: qué es y para quién.                                                      |
-   | `problema` / `resultado` | Sí            | Una o dos oraciones cada uno.                                                        |
-   | `stack`                  | Sí            | Lista de tecnologías, por ejemplo `['React', 'CSS3']`.                               |
-   | `orden`                  | Sí            | Posición en la lista (menor = primero). El número "Misión 0X" sale de esta posición. |
-   | `repo` / `demo`          | No            | URLs completas, con `https://`. Aparecen como botones en la página de la misión.     |
-   | `imagen` / `imagenAlt`   | No            | Portada y su descripción (ver abajo).                                                |
-   | `borrador`               | No            | Con `true`, solo se ve con `npm run dev`. Por defecto es `false`.                    |
+   | Campo                    | ¿Obligatorio? | Qué es                                                                           |
+   | ------------------------ | ------------- | -------------------------------------------------------------------------------- |
+   | `titulo`                 | Sí            | Nombre real del proyecto.                                                        |
+   | `codigo`                 | Sí            | Nombre en clave que se ve grande. Va en mayúsculas, por ejemplo `ÓRBITA`.        |
+   | `anio`                   | Sí            | Año, como número.                                                                |
+   | `categoria`              | Sí            | Tipo de proyecto.                                                                |
+   | `resumen`                | Sí            | Una línea: qué es y para quién.                                                  |
+   | `problema` / `resultado` | Sí            | Una o dos oraciones cada uno.                                                    |
+   | `stack`                  | Sí            | Lista de tecnologías, por ejemplo `['React', 'CSS3']`.                           |
+   | `orden`                  | Sí            | Posición en la lista (menor = primero).                                          |
+   | `repo` / `demo`          | No            | URLs completas, con `https://`. Aparecen como botones en la página de la misión. |
+   | `imagen` / `imagenAlt`   | No            | Portada y su descripción (ver abajo).                                            |
+   | `borrador`               | No            | Con `true`, solo se ve con `npm run dev`. Por defecto es `false`.                |
 
    El `resultado` tiene que responder al `problema`: qué cambió gracias al proyecto, mejor con un número o un hito concreto. Las funcionalidades van en "La solución".
 
@@ -119,7 +120,7 @@ imagenAlt: 'Pantalla principal de la app con el listado de turnos'
 - Sin transparencia: en la tarjeta, lo transparente deja ver el fondo difuminado. Un logo con fondo transparente conviene ponerlo sobre un fondo oscuro, como en `atupuerta.jpg`.
 - Astro la optimiza y genera varios tamaños. En la tarjeta se ve entera, sobre un fondo hecho con la misma imagen difuminada. En la página de la misión se recorta a 16:9.
 - La misma imagen se usa para compartir la misión en redes.
-- Sin imagen, se muestra el nombre en clave con el brillo del color de energía.
+- Sin imagen, se muestra el nombre en clave en contorno.
 
 Si un campo falta o tiene un formato inválido, `npm run dev` y `npm run build` muestran el error con el archivo y el campo.
 
@@ -160,12 +161,12 @@ Las fuentes se autoalojan con la [Fonts API de Astro](https://docs.astro.build/e
 - Se descargan una sola vez y se sirven desde el mismo sitio, con `font-display: swap`.
 - Astro genera fuentes de respaldo con métricas ajustadas, así el texto no salta mientras cargan.
 
-| Rol (en `tokens.css`) | Fuente                          | Dónde se usa                                       |
-| --------------------- | ------------------------------- | -------------------------------------------------- |
-| `--font-titulo`       | Syncopate                       | Títulos de sección y de misión, nombre en la barra |
-| `--font-cuerpo`       | Archivo                         | Textos y botones                                   |
-| `--font-mono`         | JetBrains Mono                  | Etiquetas, menú y pie                              |
-| `--font-saga`         | Star Jedi (respaldo: Syncopate) | Solo el nombre del inicio y la intro               |
+| Rol (en `tokens.css`) | Fuente                          | Dónde se usa                         |
+| --------------------- | ------------------------------- | ------------------------------------ |
+| `--font-titulo`       | Syncopate                       | Títulos de sección y de misión       |
+| `--font-cuerpo`       | Archivo                         | Textos, menú, botones y pie          |
+| `--font-mono`         | JetBrains Mono                  | Solo código                          |
+| `--font-saga`         | Star Jedi (respaldo: Syncopate) | Solo el nombre del inicio y la intro |
 
 - **Cambiar una fuente de Fontsource**, por ejemplo Syncopate por otra:
   - En `astro.config.mjs`, dentro de `fonts`, cambiá `name` por la familia nueva tal como figura en [fontsource.org](https://fontsource.org), y ajustá los `weights` y `styles`.
@@ -212,7 +213,7 @@ Otros detalles:
 
 ## La intro
 
-- En la home se muestra sola **una vez por sesión**, porque queda guardado en `sessionStorage`. Para verla de nuevo, usá "▶ Ver intro" en el pie o abrí el sitio en una pestaña nueva.
+- En la home se muestra sola **una vez por sesión**, porque queda guardado en `sessionStorage`. Para verla de nuevo, usá "Ver intro" en el pie o abrí el sitio en una pestaña nueva.
 - Se cierra con "Saltar intro", `Esc` o `Enter`.
 - `/intro/` la muestra sola y termina con "Ver de nuevo" e "Ir al portafolio".
 - Si el sistema tiene activado "reducir movimiento", se muestra una versión estática.

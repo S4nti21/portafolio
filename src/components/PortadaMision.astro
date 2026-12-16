@@ -76,15 +76,12 @@ const relleno = imagen && entera ? await getImage({ src: imagen, width: 480 }) :
     transform: scale(1.15);
   }
 
-  /* Sin imagen: el nombre en clave en contorno, con el brillo de la energía activa. */
+  /* Sin imagen: el nombre en clave en contorno. */
   .portada__vacia {
     display: grid;
     place-items: center;
     overflow: hidden;
-    background:
-      radial-gradient(60% 70% at 50% 55%, rgb(var(--accrgb) / 0.2), transparent 70%),
-      var(--color-panel-imagen);
-    transition: background 0.6s;
+    background: var(--color-panel-imagen);
   }
 
   .portada__codigo {

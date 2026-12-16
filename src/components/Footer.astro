@@ -4,7 +4,7 @@ import { perfil } from '../data/perfil';
 interface Props {
   /** A dónde lleva "Volver arriba" (en la home, al inicio). */
   anclaArriba?: string;
-  /** Muestra "▶ Ver intro" (solo donde está el overlay de la intro, o sea en la home). */
+  /** Muestra "Ver intro" (solo donde está el overlay de la intro, o sea en la home). */
   conIntro?: boolean;
 }
 
@@ -23,13 +23,13 @@ const anio = new Date().getFullYear();
       {conIntro && (
         <li>
           <button type="button" class="pie__enlace pie__intro" data-ver-intro>
-            <span aria-hidden="true">▶</span> Ver intro
+            Ver intro
           </button>
         </li>
       )}
       <li>
         <a class="pie__enlace" href={`#${anclaArriba}`}>
-          Volver arriba <span aria-hidden="true">↑</span>
+          Volver arriba
         </a>
       </li>
     </ul>
@@ -46,10 +46,7 @@ const anio = new Date().getFullYear();
     padding-top: 26px;
     padding-bottom: 48px;
     border-top: 1px solid var(--borde-14);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 15px;
     color: var(--texto-78);
   }
 
@@ -73,7 +70,7 @@ const anio = new Date().getFullYear();
     color: var(--color-dorado);
   }
 
-  /* Botón con aspecto de link, en dorado como en la barra de v3. */
+  /* Botón con aspecto de link. */
   .pie__intro {
     border: 0;
     background: none;

@@ -88,6 +88,13 @@ a:hover {
   }
 }
 
+/* Que ningún párrafo termine con una palabra sola en la última línea. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
 /* Utilidades */
 .sr-only {
   position: absolute;
@@ -140,13 +147,11 @@ a:hover {
   left: 16px;
   z-index: var(--capa-salto);
   padding: 12px 18px;
-  border-radius: var(--radio-pildora);
+  border-radius: var(--radio);
   background: var(--color-dorado);
   color: var(--color-fondo);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
   transform: translateY(-200%);
 }
 
@@ -159,114 +164,101 @@ a:hover {
   color: var(--color-fondo);
 }
 
-/* Etiqueta monoespaciada (EL PROBLEMA, BASE, NIVEL 03…) */
-.etiqueta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+/*
+ * Título de sección. En celulares el tamaño sigue al ancho de la pantalla, para que la palabra
+ * más larga (ENTRENAMIENTO) entre entera desde 320 px.
+ */
+.titulo {
+  font-family: var(--font-titulo);
+  font-size: max(min(7.2vw, 30px), min(4.6vw, 66px));
+  font-weight: 700;
+  line-height: 1.05;
   text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--color-dorado);
+}
+
+/* Nombre de un dato (Vivo en, El problema…) */
+.etiqueta {
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--texto-72);
 }
 
-/* Botones con forma de píldora y brillo de energía al pasar el mouse */
 .boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
-  padding: 16px 30px;
-  border: 2px solid var(--borde-40);
-  border-radius: var(--radio-pildora);
+  min-height: 48px;
+  padding: 11px 24px;
+  border: 1px solid var(--borde-40);
+  border-radius: var(--radio);
   background: rgb(3 3 8 / 0.55);
   color: var(--color-blanco);
   font-family: var(--font-cuerpo);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   text-align: center;
   transition:
     color 0.25s,
     border-color 0.25s,
-    background-color 0.25s,
-    box-shadow 0.25s;
+    background-color 0.25s;
 }
 
 .boton:hover,
 .boton:focus-visible {
-  border-color: var(--color-blanco);
-  color: var(--color-blanco);
-  box-shadow: var(--brillo-boton);
-}
-
-.boton:focus-visible {
-  outline-offset: 5px;
+  border-color: var(--color-dorado);
+  color: var(--color-dorado);
 }
 
 .boton--primario {
-  border-color: rgb(var(--accrgb) / 0.75);
-  background: rgb(var(--accrgb) / 0.16);
-  box-shadow: 0 0 12px rgb(var(--accrgb) / 0.3);
+  border-color: var(--color-dorado);
+  background: var(--color-dorado);
+  color: var(--color-fondo);
 }
 
 .boton--primario:hover,
 .boton--primario:focus-visible {
-  background: rgb(var(--accrgb) / 0.3);
+  border-color: var(--color-blanco);
+  background: var(--color-blanco);
+  color: var(--color-fondo);
 }
 
-.boton--chico {
-  padding: 13px 24px;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-}
-
-.boton--chico.boton--primario {
-  background: rgb(var(--accrgb) / 0.14);
-  box-shadow: none;
-}
-
-.boton--chico:hover,
-.boton--chico:focus-visible {
-  box-shadow: var(--brillo-boton-chico);
-}
-
-.boton--chico.boton--primario:hover,
-.boton--chico.boton--primario:focus-visible {
-  background: rgb(var(--accrgb) / 0.3);
-}
-
-/* Chips de habilidades y de stack */
-.chip {
+/* Link suelto, subrayado con el color de energía. */
+.enlace {
   display: inline-flex;
   align-items: center;
-  padding: 8px 13px;
-  border: 1px solid var(--borde-22);
-  border-radius: var(--radio-pildora);
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.chip--entrenando {
-  border-style: dashed;
-  border-color: var(--borde-30);
-}
-
-.chip--energia {
-  border-color: rgb(var(--accrgb) / 0.45);
-  background: rgb(var(--accrgb) / 0.08);
+  min-height: 48px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--accrgb) / 0.9);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
   transition:
-    border-color 0.4s,
-    background-color 0.4s;
+    color 0.25s,
+    text-decoration-color 0.25s;
 }
 
-.lista-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.enlace:hover {
+  text-decoration-color: var(--color-dorado);
+}
+
+/* Lista corta que se lee como una oración: Java, Spring, React. */
+.lista-comas {
   margin: 0;
   padding: 0;
   list-style: none;
+  line-height: 1.6;
+}
+
+.lista-comas > li {
+  display: inline;
+}
+
+.lista-comas > li:not(:last-child)::after {
+  content: ', ';
 }
 
 /* Movimiento reducido: sin transiciones ni animaciones */

@@ -2,49 +2,40 @@
 import { Picture } from 'astro:assets';
 import foto from '../assets/foto-perfil.webp';
 import { perfil } from '../data/perfil';
-import EncabezadoSeccion from './EncabezadoSeccion.astro';
 
-const { historia } = perfil;
+const { historia, secciones } = perfil;
 // Anchos a generar: nunca más grandes que el original (Astro no agranda imágenes).
 const anchos = [...[352, 440, 696, 880].filter((ancho) => ancho < foto.width), foto.width];
 ---
 
 <section id="historia" class="seccion" aria-labelledby="historia-titulo">
-  <div class="contenedor seccion__interior capa-contenido">
-    <EncabezadoSeccion seccion={perfil.secciones.historia} idTitulo="historia-titulo" />
-
-    <div class="historia">
-      <div class="historia__texto">
-        <p class="historia__cita">“{historia.cita}”</p>
-        <p class="historia__parrafo">{historia.texto}</p>
-        <dl class="historia__datos">
-          {historia.datos.map((dato) => (
-            <div class="historia__dato">
-              <dt class="etiqueta">{dato.etiqueta}</dt>
-              <dd>{dato.valor}</dd>
-            </div>
-          ))}
+  <div class="contenedor seccion__interior historia capa-contenido">
+    <div class="historia__texto">
+      <h2 id="historia-titulo" class="titulo">
+        {secciones.historia.titulo}
+      </h2>
+      <p class="historia__destacado">{historia.destacado}</p>
+      <p class="historia__parrafo">{historia.texto}</p>
+      <dl class="historia__datos">
+        {historia.datos.map((dato) => (
           <div class="historia__dato">
-            <dt class="etiqueta">{historia.estado.etiqueta}</dt>
-            <dd class="historia__estado">
-              <span class="historia__punto" aria-hidden="true"></span>
-              {historia.estado.valor}
-            </dd>
+            <dt class="etiqueta">{dato.etiqueta}</dt>
+            <dd>{dato.valor}</dd>
           </div>
-        </dl>
-      </div>
+        ))}
+      </dl>
+    </div>
 
-      <div class="historia__foto">
-        <Picture
-          class="historia__imagen"
-          src={foto}
-          alt={historia.fotoAlt}
-          formats={['avif']}
-          fallbackFormat="webp"
-          widths={anchos}
-          sizes="(min-width: 30em) 440px, calc(100vw - 40px)"
-        />
-      </div>
+    <div class="historia__foto">
+      <Picture
+        class="historia__imagen"
+        src={foto}
+        alt={historia.fotoAlt}
+        formats={['avif']}
+        fallbackFormat="webp"
+        widths={anchos}
+        sizes="(min-width: 30em) 440px, calc(100vw - 40px)"
+      />
     </div>
   </div>
 </section>
@@ -55,44 +46,48 @@ const anchos = [...[352, 440, 696, 880].filter((ancho) => ancho < foto.width), f
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
     align-items: center;
     gap: clamp(44px, 6vw, 100px);
-    margin-top: clamp(36px, 4vw, 56px);
+    padding-top: clamp(40px, 4vw, 56px);
   }
 
   .historia__texto {
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 28px;
   }
 
-  .historia__cita {
-    font-size: clamp(28px, 3.2vw, 44px);
+  .historia__destacado {
+    margin-top: 8px;
+    font-size: clamp(25px, 2.7vw, 38px);
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.25;
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
   .historia__parrafo {
     max-width: 56ch;
-    font-size: 17px;
+    font-size: 18px;
     line-height: 1.7;
-    text-wrap: pretty;
     color: var(--texto-86);
   }
 
-  /* Cuatro datos en 2×2 (en v3 eran tres). */
   .historia__datos {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    padding-top: 26px;
+    gap: 24px 20px;
+    padding-top: 28px;
     border-top: 1px solid var(--borde-14);
+  }
+
+  @media (min-width: 30em) {
+    .historia__datos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .historia__dato {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
 
   .historia__dato dd {
@@ -102,22 +97,6 @@ const anchos = [...[352, 440, 696, 880].filter((ancho) => ancho < foto.width), f
     line-height: 1.4;
   }
 
-  .historia__estado {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .historia__punto {
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--color-blanco);
-    box-shadow: 0 0 6px 2px var(--acc);
-    transition: box-shadow 0.4s;
-  }
-
   .historia__foto {
     position: relative;
     justify-self: center;
@@ -125,12 +104,9 @@ const anchos = [...[352, 440, 696, 880].filter((ancho) => ancho < foto.width), f
     max-width: 440px;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    border-radius: var(--radio-grande);
+    border: 1px solid var(--borde-14);
+    border-radius: var(--radio);
     background: var(--color-panel-foto);
-    box-shadow:
-      0 0 0 1px rgb(var(--accrgb) / 0.5),
-      0 0 60px -10px rgb(var(--accrgb) / 0.55);
-    transition: box-shadow 0.6s;
   }
 
   .historia__foto :global(img) {

@@ -7,10 +7,6 @@
 export type IdSeccion = 'historia' | 'entrenamiento' | 'misiones' | 'contacto';
 
 export interface Seccion {
-  /** Numeración romana que aparece en color de energía. */
-  numero: string;
-  /** Etiqueta chica que acompaña al número. */
-  etiqueta: string;
   /** Título grande de la sección. */
   titulo: string;
   /** Texto del link en la barra de navegación. */
@@ -23,46 +19,39 @@ export interface Dato {
 }
 
 export interface NivelEntrenamiento {
-  /** Número de nivel, con cero adelante ('03'). */
-  numero: string;
   rango: string;
   descripcion: string;
-  /** Largo de la hoja de energía, de 0 a 1: cuanto más larga, más horas de vuelo. */
-  largo: number;
-  /** Si es true, los chips se muestran punteados (habilidades en entrenamiento). */
-  enEntrenamiento?: boolean;
+  /** Largo del sable, de 0 a 1. Sin largo, el nivel se muestra sin sable. */
+  largo?: number;
   habilidades: string[];
 }
 
 export interface Perfil {
   nombre: string;
   rol: string;
-  tecnologias: string[];
   ubicacion: {
     ciudad: string;
     region: string;
     pais: string;
     codigoPais: string;
-    coordenadas: string;
   };
   secciones: Record<IdSeccion, Seccion>;
   hero: {
-    etiqueta: string;
-    bajada: string;
+    presentacion: string;
     botonPrincipal: string;
     botonSecundario: string;
-    indicacionScroll: string;
   };
   historia: {
-    cita: string;
+    destacado: string;
     texto: string;
     datos: Dato[];
-    estado: Dato;
     fotoAlt: string;
   };
   entrenamiento: {
-    subtitulo: string;
     niveles: NivelEntrenamiento[];
+  };
+  misiones: {
+    bajada: string;
   };
   contacto: {
     bajada: string;
@@ -100,85 +89,66 @@ export interface Perfil {
 export const perfil: Perfil = {
   nombre: 'Santiago Weidmann',
   rol: 'Desarrollador de Software Jr.',
-  tecnologias: ['Java', 'React', 'JavaScript'],
   ubicacion: {
     ciudad: 'Santa Fe',
     region: 'Santa Fe',
     pais: 'Argentina',
     codigoPais: 'AR',
-    coordenadas: '31°38′ S · 60°42′ O',
   },
   secciones: {
-    historia: { numero: 'I', etiqueta: 'Sobre mí', titulo: 'Mi historia', enlace: 'Mi historia' },
-    entrenamiento: {
-      numero: 'II',
-      etiqueta: 'Habilidades',
-      titulo: 'Entrenamiento',
-      enlace: 'Entrenamiento',
-    },
-    misiones: {
-      numero: 'III',
-      etiqueta: 'Proyectos',
-      titulo: 'Misiones completadas',
-      enlace: 'Misiones',
-    },
-    contacto: {
-      numero: 'IV',
-      etiqueta: 'Contacto',
-      titulo: 'Unite a la misión',
-      enlace: 'Contacto',
-    },
+    historia: { titulo: 'Mi historia', enlace: 'Mi historia' },
+    entrenamiento: { titulo: 'Entrenamiento', enlace: 'Entrenamiento' },
+    misiones: { titulo: 'Misiones', enlace: 'Misiones' },
+    contacto: { titulo: 'Contacto', enlace: 'Contacto' },
   },
   hero: {
-    etiqueta: 'Santa Fe · Episodio I de mi carrera',
-    bajada:
-      'Construyo aplicaciones web de punta a punta: del backend en Java y Spring al frontend en React.',
+    presentacion:
+      'Desarrollador de software junior en Santa Fe, Argentina. Hago aplicaciones web con Java, Spring y React.',
     botonPrincipal: 'Ver misiones',
-    botonSecundario: 'Unite a la misión',
-    indicacionScroll: 'Desplazate',
+    botonSecundario: 'Contacto',
   },
   historia: {
-    cita: 'Todo gran desarrollador fue alguna vez un Padawan que no dejó de practicar.',
+    destacado:
+      'La primera app que puse en producción la hice para el negocio de mi familia. Se usa todos los días.',
     texto:
-      'Soy estudiante avanzado de la Tecnicatura en Desarrollo de Software en el I.E.S., cursando el último año. Aprendí desarrollo web, programación y bases de datos tanto en la carrera como en proyectos prácticos. Hoy busco mi primera oportunidad full-time o junior para aportar lo que sé, ganar experiencia profesional y seguir creciendo.',
+      'Programación, desarrollo web y bases de datos los aprendí en la carrera y haciendo proyectos. Con esa app, además, aprendí a entender primero cómo trabaja la gente y a escribir código después. Ahora quiero seguir aprendiendo en un equipo.',
     datos: [
-      { etiqueta: 'Base', valor: 'Santa Fe, AR' },
-      { etiqueta: 'Formación', valor: 'Téc. en Desarrollo de Software (último año)' },
-      { etiqueta: 'Idiomas', valor: 'Español nativo, Inglés técnico' },
+      { etiqueta: 'Vivo en', valor: 'Santa Fe, Argentina' },
+      {
+        etiqueta: 'Estudio',
+        valor: 'Tecnicatura en Desarrollo de Software en el I.E.S., último año',
+      },
+      { etiqueta: 'Idiomas', valor: 'Español nativo, inglés técnico' },
+      { etiqueta: 'Busco', valor: 'Mi primer trabajo, full-time o junior' },
     ],
-    estado: { etiqueta: 'Estado', valor: 'Buscando mi primera misión' },
     fotoAlt: 'Retrato de Santiago Weidmann',
   },
   entrenamiento: {
-    subtitulo:
-      'Tres niveles, de lo que uso con confianza a lo que estoy entrenando. Cuanto más larga la hoja, más horas de vuelo.',
     niveles: [
       {
-        numero: '03',
         rango: 'Caballero',
         descripcion: 'Lo que uso con confianza',
         largo: 1,
         habilidades: ['Java', 'Spring', 'JavaScript', 'React', 'HTML5', 'CSS3', 'MySQL'],
       },
       {
-        numero: '02',
         rango: 'Padawan',
         descripcion: 'Lo que estoy entrenando',
-        largo: 0.66,
-        enEntrenamiento: true,
+        largo: 0.55,
         habilidades: ['Angular', 'Node.js', 'TypeScript', 'Astro'],
       },
       {
-        numero: '01',
         rango: 'Arsenal',
         descripcion: 'Herramientas del día a día',
-        largo: 0.33,
         habilidades: ['Git y GitHub', 'IA aplicada al desarrollo (prompting)'],
       },
     ],
   },
+  misiones: {
+    bajada: 'Mis proyectos: una app que ya está en producción y otros que hice como estudiante.',
+  },
   contacto: {
-    bajada: 'Elegí tu lado. Yo pongo el resto.',
+    bajada: 'Si buscás un desarrollador junior, escribime.',
     email: 'sweidmann13@gmail.com',
     linkedin: 'https://www.linkedin.com/in/santiago-weidmann/',
     github: 'https://github.com/S4nti21',
@@ -192,17 +162,17 @@ export const perfil: Perfil = {
   intro: {
     lineaInicial: 'Hace no tanto tiempo, en una ciudad no tan lejana…',
     episodio: 'Episodio I',
-    tituloEpisodio: 'La primera misión',
+    tituloEpisodio: 'Las espadas perdidas',
     parrafos: [
-      'Es un período de entrenamiento intenso. Desde las aulas del I.E.S. en Santa Fe, un joven desarrollador domina Java, Spring y React, construyendo aplicaciones web proyecto a proyecto.',
-      'Con el último año de formación en marcha, Santiago Weidmann busca su primera misión en un equipo real, donde poner en práctica todo lo aprendido y seguir creciendo en la galaxia tecnológica…',
+      'Los pedidos de Productos Weidmann viven entre papeles y mensajes de WhatsApp, y las espadas que la empresa presta para armar brochets gigantes muchas veces no vuelven.',
+      'Santiago Weidmann, estudiante del último año de Desarrollo de Software en Santa Fe, decide construir la app que ponga orden en el negocio de su familia y siga cada espada hasta que vuelva a casa…',
     ],
     resumenEstatico:
-      'Desde las aulas del I.E.S. en Santa Fe, un joven desarrollador de Java, Spring y React busca su primera misión en un equipo real.',
+      'Santiago Weidmann, estudiante de Desarrollo de Software en Santa Fe, decide construir la app que ponga orden en el negocio de su familia y siga cada espada hasta que vuelva a casa.',
   },
   seo: {
     titulo: 'Santiago Weidmann · Desarrollador de Software Jr. (Java · React)',
     descripcion:
-      'Portafolio de Santiago Weidmann, desarrollador de software Jr. en Santa Fe, Argentina. Aplicaciones web de punta a punta con Java, Spring, React y JavaScript.',
+      'Portafolio de Santiago Weidmann, desarrollador de software Jr. en Santa Fe, Argentina. Aplicaciones web con Java, Spring, React y JavaScript.',
   },
 };

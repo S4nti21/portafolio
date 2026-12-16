@@ -5,11 +5,9 @@ import PortadaMision from './PortadaMision.astro';
 
 interface Props {
   mision: Mision;
-  /** Número con dos dígitos ("01"). */
-  numero: string;
 }
 
-const { mision, numero } = Astro.props;
+const { mision } = Astro.props;
 const { data } = mision;
 const idTitulo = `mision-${mision.id}`;
 ---
@@ -20,15 +18,16 @@ const idTitulo = `mision-${mision.id}`;
   </div>
 
   <div class="mision__cuerpo">
-    <p class="mision__meta">
-      <span class="mision__numero">Misión {numero}</span>
-      <span>{data.anio}</span>
-      <span>{data.categoria}</span>
-      {data.borrador && <span class="mision__borrador">Borrador</span>}
-    </p>
-    <h3 id={idTitulo} class="mision__codigo">
-      {data.codigo}
-    </h3>
+    <div class="mision__cabecera">
+      <h3 id={idTitulo} class="mision__codigo">
+        {data.codigo}
+      </h3>
+      <p class="mision__titulo">{data.titulo}</p>
+      <p class="mision__meta">
+        {data.anio} · {data.categoria}
+        {data.borrador && <span class="mision__borrador">(borrador)</span>}
+      </p>
+    </div>
     <p class="mision__resumen">{data.resumen}</p>
 
     <dl class="mision__detalle">
@@ -42,14 +41,14 @@ const idTitulo = `mision-${mision.id}`;
       </div>
     </dl>
 
-    <ul class="lista-chips" aria-label="Stack">
+    <ul class="lista-comas mision__stack" aria-label="Stack">
       {data.stack.map((tecnologia) => (
-        <li class="chip chip--energia">{tecnologia}</li>
+        <li>{tecnologia}</li>
       ))}
     </ul>
 
     <div>
-      <a class="boton boton--chico boton--primario" href={ruta(`/misiones/${mision.id}/`)}>
+      <a class="boton" href={ruta(`/misiones/${mision.id}/`)}>
         Ver misión <span class="sr-only">{data.codigo}</span>
       </a>
     </div>
@@ -62,17 +61,14 @@ const idTitulo = `mision-${mision.id}`;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
     overflow: hidden;
     border: 1px solid var(--borde-14);
-    border-radius: var(--radio-grande);
+    border-radius: var(--radio);
     background: var(--color-tarjeta-mision);
-    transition:
-      border-color 0.4s,
-      box-shadow 0.4s;
+    transition: border-color 0.4s;
   }
 
   .mision:hover,
   .mision:focus-within {
     border-color: rgb(var(--accrgb) / 0.7);
-    box-shadow: 0 0 50px -12px rgb(var(--accrgb) / 0.55);
   }
 
   .mision__portada {
@@ -86,42 +82,44 @@ const idTitulo = `mision-${mision.id}`;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 20px;
-    padding: clamp(26px, 3.4vw, 52px);
+    gap: 22px;
+    padding: clamp(22px, 3.4vw, 52px);
   }
 
-  .mision__meta {
+  .mision__cabecera {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--texto-78);
-  }
-
-  .mision__numero {
-    color: var(--acc);
-    transition: color 0.4s;
-  }
-
-  .mision__borrador {
-    color: var(--color-dorado);
+    flex-direction: column;
+    gap: 8px;
   }
 
   .mision__codigo {
     font-family: var(--font-titulo);
     font-size: clamp(26px, 2.8vw, 40px);
     font-weight: 700;
-    letter-spacing: 0.05em;
+    line-height: 1.1;
+    color: var(--color-dorado);
+  }
+
+  .mision__titulo {
+    margin-top: 6px;
+    font-size: clamp(18px, 1.5vw, 21px);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .mision__meta {
+    font-size: 15px;
+    color: var(--texto-75);
+  }
+
+  .mision__borrador {
     color: var(--color-dorado);
   }
 
   .mision__resumen {
-    font-size: clamp(18px, 1.5vw, 21px);
-    font-weight: 500;
-    line-height: 1.45;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--texto-90);
   }
 
   .mision__detalle {
@@ -133,7 +131,7 @@ const idTitulo = `mision-${mision.id}`;
   .mision__dato {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
 
   .mision__dato dd {
@@ -146,5 +144,10 @@ const idTitulo = `mision-${mision.id}`;
   .mision__dato .mision__resultado {
     font-weight: 600;
     color: var(--color-blanco);
+  }
+
+  .mision__stack {
+    font-size: 15px;
+    color: var(--texto-78);
   }
 </style>
