@@ -4,7 +4,7 @@ Portafolio personal de **Santiago Weidmann**, desarrollador de software Jr. (Jav
 
 - **Sitio estático** con [Astro](https://astro.build) 7 y TypeScript en modo estricto.
 - **CSS propio** con custom properties, sin frameworks de UI ni librerías de animación.
-- **JavaScript solo donde hace falta**: el campo estelar, la intro, el selector de energía, el encendido de los sables, el personaje de Contacto y los [efectos](#efectos).
+- **JavaScript solo donde hace falta**: el campo estelar, la intro, el selector de energía, el encendido de los sables, el personaje de Contacto, los videos de las misiones y los [efectos](#efectos).
 - **Accesible**:
   - Se usa entero con teclado y tiene contraste AA.
   - Respeta "reducir movimiento".
@@ -12,7 +12,7 @@ Portafolio personal de **Santiago Weidmann**, desarrollador de software Jr. (Jav
 - **Rendimiento y SEO**:
   - Fuentes autoalojadas e imágenes optimizadas.
   - Open Graph, datos estructurados y sitemap.
-  - Lighthouse, en mobile y desktop (septiembre de 2026): 99–100 en rendimiento y 100 en accesibilidad, buenas prácticas y SEO.
+  - Lighthouse, en mobile y desktop (diciembre de 2026, en la PC): 98–100 en rendimiento y 100 en accesibilidad, buenas prácticas y SEO.
 
 ## Requisitos
 
@@ -49,7 +49,8 @@ src/
 ├─ styles/              ← tokens.css (colores, fuentes y medidas) y global.css
 ├─ layouts/Base.astro   ← <head>, fuentes, SEO y fondo de estrellas
 └─ pages/               ← inicio, /intro, /misiones/[slug], 404 y robots.txt
-public/                 ← archivos que se publican tal cual (CV, íconos y og.png) y _headers
+public/                 ← archivos que se publican tal cual (CV, videos, íconos y og.png), _headers y _routes.json
+functions/              ← función de Cloudflare que entrega los videos por partes
 ```
 
 Las carpetas `diseno/` y `cv/` son referencias locales: el diseño original y el CV fuente. Están en `.gitignore` y no forman parte del sitio.
@@ -103,6 +104,7 @@ Cada archivo `.md` de `src/content/misiones/` es una misión. El nombre del arch
    | `orden`                  | Sí            | Posición en la lista (menor = primero).                                          |
    | `repo` / `demo`          | No            | URLs completas, con `https://`. Aparecen como botones en la página de la misión. |
    | `imagen` / `imagenAlt`   | No            | Portada y su descripción (ver abajo).                                            |
+   | `video` / `videoAlt`     | No            | Video en el lugar de la portada, en la página de la misión (ver abajo).          |
    | `holograma`              | No            | Portada de la tarjeta del inicio como holograma (ver abajo).                     |
    | `borrador`               | No            | Con `true`, solo se ve con `npm run dev`. Por defecto es `false`.                |
 
@@ -119,12 +121,25 @@ imagenAlt: 'Pantalla principal de la app con el listado de turnos'
 
 - Formato recomendado: horizontal 16:9, de al menos 1600 × 900 px, en JPG, PNG, WebP o AVIF.
 - Si la imagen es vertical, por ejemplo un celular, agregale a los costados el mismo fondo hasta llegar a 1,9:1 (por ejemplo, 2194 × 1152). Así se ve entera en la página de la misión y al compartirla en redes. Si la usás vertical, en la página de la misión se recorta casi entera.
-- Sin transparencia: en la tarjeta, lo transparente deja ver el fondo difuminado. Un logo con fondo transparente conviene ponerlo sobre un fondo oscuro, como en `atupuerta.jpg`.
+- Sin transparencia: en la tarjeta, lo transparente deja ver el fondo difuminado. Un logo con fondo transparente conviene ponerlo sobre un fondo oscuro.
 - Astro la optimiza y genera varios tamaños. En la tarjeta (si la misión no tiene holograma) se ve entera, sobre un fondo hecho con la misma imagen difuminada. En la página de la misión se recorta a 16:9.
 - La misma imagen se usa para compartir la misión en redes.
 - Sin imagen, se muestra el nombre en clave en contorno.
 
-**Holograma**: con este grupo, la tarjeta del inicio muestra el logo como un holograma que pasa a sus colores con el mouse encima (en el celular, al llegar al centro de la pantalla). La página de la misión y la imagen para redes siguen usando `imagen`.
+**Video**: se muestra en la página de la misión, en el lugar de la portada. Guardalo en `public/videos/` y referencialo así:
+
+```yaml
+video: '/videos/mi-proyecto.mp4'
+videoAlt: 'Qué muestra el video, para quien no puede verlo'
+imagen: '../../assets/misiones/mi-proyecto.webp' # la imagen de espera
+```
+
+- Arranca solo, sin sonido y en bucle, cuando se ve al menos la mitad, y se pausa al pasar de largo. Si alguien lo pausa, queda pausado. No arranca solo con "reducir movimiento" ni con el ahorro de datos activado.
+- `imagen` es lo que se ve mientras carga y la que se comparte en redes. Conviene que sea un cuadro del video (no el primero, si arranca en negro), de 1920 × 1080. Para que al compartir se vea entera, agregale a los costados el mismo fondo hasta 1,9:1 (2056 × 1080): en la página los costados quedan tapados.
+- Formato: MP4 (H.264) horizontal 16:9, optimizado para web ("web optimized" o "faststart" al exportar). Cloudflare Pages no acepta archivos de más de 25 MiB.
+- Si el archivo no existe, `npm run build` falla y dice cuál es.
+
+**Holograma**: con este grupo, la tarjeta del inicio muestra el logo como un holograma que pasa a sus colores con el mouse encima (en el celular, al llegar al centro de la pantalla). La página de la misión y la imagen para redes no usan el holograma.
 
 ```yaml
 holograma:
@@ -179,7 +194,7 @@ Cada uno es un archivo de `src/assets/personajes/` con el nombre de la energía:
 - **Qué imagen usar**:
   - WebP animado con fondo transparente, de 1180 px de alto.
   - De ancho, lo que ocupe el personaje: Vader mide 630 y Obi-Wan, con el sable extendido, 800. No pases de 800: lo que pasa de 700 se extiende hacia la izquierda, sobre el espacio libre que queda hasta el texto. Si necesita más, achicalo.
-  - Los pies a la misma altura que los demás, a unos 56 px del borde de abajo del lienzo, y una escala parecida, para que el cambio de color no salte. Yoda es la excepción: está saltando, así que flota un poco más arriba.
+  - Los pies a la misma altura que los demás, a unos 56 px del borde de abajo del lienzo, y una escala parecida, para que el cambio de color no salte. Yoda es la excepción: está saltando, y la página lo sube hasta la altura del texto (ver `Personaje.astro`).
   - Un loop corto, como los 4 s del de Vader. Cuanto más largo, más pesa.
 - La primera vez que se pide con `npm run dev`, puede tardar unos segundos en aparecer, porque Astro la procesa en ese momento. Si agregás el archivo con `npm run dev` corriendo y no aparece, reinicialo.
 
@@ -224,6 +239,8 @@ Para crear el proyecto en Cloudflare: **Workers & Pages** → **Create applicati
 | Build output directory | `dist`                                                    |
 
 No hace falta adaptador ni variables de entorno, porque el sitio es estático. Cloudflare usa la versión de Node de `.nvmrc`.
+
+Lo único que corre en el servidor es `functions/videos/[archivo].ts`, que Cloudflare publica sola con cada push. Entrega los videos por partes, que es lo que pide Safari (iPhone, iPad y Mac) para reproducirlos: Pages, por su cuenta, manda siempre el archivo entero. `public/_routes.json` hace que corra solo en `/videos/`. El plan gratuito de Cloudflare alcanza para 100.000 pedidos por día.
 
 Las dos constantes del principio de **`astro.config.mjs`**:
 

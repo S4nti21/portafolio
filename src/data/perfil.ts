@@ -115,8 +115,8 @@ export const perfil: Perfil = {
     datos: [
       { etiqueta: 'Vivo en', valor: 'Santa Fe, Argentina' },
       {
-        etiqueta: 'Estudio',
-        valor: 'Tecnicatura en Desarrollo de Software en el I.E.S., último año',
+        etiqueta: 'Título',
+        valor: 'Técnico Superior en Desarrollo de Software, recibido en el I.E.S.',
       },
       { etiqueta: 'Idiomas', valor: 'Español nativo, inglés técnico' },
       { etiqueta: 'Busco', valor: 'Mi primer trabajo, full-time o junior' },
@@ -165,10 +165,10 @@ export const perfil: Perfil = {
     tituloEpisodio: 'Las espadas perdidas',
     parrafos: [
       'Los pedidos de Productos Weidmann viven entre papeles y mensajes de WhatsApp, y las espadas que la empresa presta para armar brochets gigantes muchas veces no vuelven.',
-      'Santiago Weidmann, estudiante del último año de Desarrollo de Software en Santa Fe, decide construir la app que ponga orden en el negocio de su familia y siga cada espada hasta que vuelva a casa…',
+      'Santiago Weidmann, desarrollador de software de Santa Fe, decide construir la app que ponga orden en el negocio de su familia y siga cada espada hasta que vuelva a casa…',
     ],
     resumenEstatico:
-      'Santiago Weidmann, estudiante de Desarrollo de Software en Santa Fe, decide construir la app que ponga orden en el negocio de su familia y siga cada espada hasta que vuelva a casa.',
+      'Santiago Weidmann, desarrollador de software de Santa Fe, decide construir la app que ponga orden en el negocio de su familia y siga cada espada hasta que vuelva a casa.',
   },
   seo: {
     titulo: 'Santiago Weidmann · Desarrollador de Software Jr. (Java · React)',

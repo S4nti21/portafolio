@@ -96,8 +96,11 @@ const enlacesExternos = [
   /*
    * Desde 75em el personaje de la energía ocupa la derecha (ver Personaje.astro).
    * Lienzo de referencia de los personajes: 700 × 1180. Uno más ancho, como Obi-Wan, se
-   * extiende hacia la izquierda, sobre el hueco que queda hasta el texto. El alto mínimo
-   * le hace lugar: el texto solo es más bajo que el personaje.
+   * extiende hacia la izquierda, sobre el hueco que queda hasta el texto.
+   *
+   * El texto queda a la altura del personaje: la sección mide lo que él más 32px (el margen
+   * de arriba) y el centro del texto cae en el 55% de su alto, que es donde está el centro de
+   * la figura (sobre la cabeza queda aire en el lienzo).
    */
   @media (min-width: 75em) {
     .contacto {
@@ -106,8 +109,10 @@ const enlacesExternos = [
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      padding-top: clamp(64px, 6vw, 96px);
-      min-height: calc(var(--alto-personaje) - 64px);
+      justify-content: center;
+      padding-top: calc(96px + var(--alto-personaje) * 0.1);
+      padding-bottom: 64px;
+      min-height: calc(var(--alto-personaje) * 0.9 - 128px);
     }
 
     /* El texto nunca pasa por debajo del personaje. */

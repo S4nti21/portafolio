@@ -23,6 +23,9 @@ stack: ['Java', 'Spring', 'MySQL']
 # demo: 'https://tu-demo.com'
 # imagen: '../../assets/misiones/mi-proyecto.webp'
 # imagenAlt: 'Qué se ve en la imagen'
+# Opcional: un video en el lugar de la imagen, en la página de la misión (ver README).
+# video: '/videos/mi-proyecto.mp4'
+# videoAlt: 'Qué muestra el video'
 # Opcional: la tarjeta del inicio muestra el logo como holograma (ver README).
 # holograma:
 #   logo: '../../assets/misiones/hologramas/mi-proyecto-logo.webp'

@@ -37,7 +37,8 @@ const VERTICES =
 
 /*
  * f: la foto; r: el relieve; c: color de la energía; a y b: punta y base del sable;
- * e: cuánto se encendió la hoja; m: cuánto se apagó la luz.
+ * e: cuánto se encendió la hoja; m: cuánto se apagó la luz. A lo que está lejos (el azul del
+ * relieve es bajo) le llega menos luz: si no, una pared clara se quema al lado del sable.
  */
 const FRAGMENTOS = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -50,11 +51,12 @@ vec3 cerca(vec3 q){vec3 d=b-a;return a+d*clamp(dot(q-a,d)/dot(d,d),0.,1.);}
 void main(){vec2 t=vec2(u.x,1.-u.y);vec3 foto=texture2D(f,t).rgb,k=texture2D(r,t).rgb;foto*=foto;
 vec3 n=vec3(k.xy*2.-1.,0.);n.z=sqrt(max(.05,1.-dot(n.xy,n.xy)));
 vec3 q=vec3((u.x-.5)*1.6,(u.y-.5)*2.,k.z*.55);vec3 l=cerca(q)-q;float d=length(l);l/=d;
-float s=1.;for(int i=1;i<14;i++){vec3 w=q+l*d*float(i)/15.;float z=texture2D(r,vec2(w.x/1.6+.5,.5-w.y*.5)).z*.55;s=min(s,1.-clamp((z-w.z-.015)/.09,0.,1.)*.85);}
-float dif=max(dot(n,l)*.85+.15,0.),luma=dot(foto,vec3(.3,.59,.11));
+float s=1.;for(int i=1;i<14;i++){vec3 w=q+l*d*float(i)/15.;float z=texture2D(r,vec2(w.x/1.6+.5,.5-w.y*.5)).z*.55;s=min(s,1.-clamp((z-w.z-.02)/.14,0.,1.)*.75);}
+float dif=max(dot(n,l)*.72+.28,0.),luma=dot(foto,vec3(.3,.59,.11));
 float esp=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),28.)*.22;float borde=pow(1.-n.z,1.6)*max(dot(n,l),0.)*1.4;
 vec3 alb=mix(foto,vec3(luma),.42);
-vec3 noche=alb*vec3(.030,.036,.055)+alb*c*c*(dif*1.0+borde)*s*e*2.6/(.22+d*d*3.2)+c*esp*s*e*luma*3.5/(.3+d*d*3.);
+float alcance=mix(.3,1.,smoothstep(.25,.55,k.z));
+vec3 noche=alb*vec3(.030,.036,.055)+(alb*c*c*(dif*1.0+borde)*s*e*2.6/(.22+d*d*3.2)+c*esp*s*e*luma*3.5/(.3+d*d*3.))*alcance;
 vec3 o=mix(foto,noche,m);
 vec2 g=q.xy,A=a.xy,B=mix(a.xy,b.xy,e),D=B-A;float h=length(g-A-D*clamp(dot(g-A,D)/max(dot(D,D),1e-4),0.,1.));
 float nucleo=smoothstep(.021,.014,h),halo=.010/(h*h*9.+.010)*.85+.05/(h*3.+.14)*.12;

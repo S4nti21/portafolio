@@ -1,0 +1,49 @@
+---
+/**
+ * El video de una misión, en el lugar de su portada. Arranca solo cuando se ve la mitad, se repite
+ * y se pausa al pasar de largo (src/scripts/video-mision.ts). Sin JavaScript queda la imagen de
+ * espera, con los controles para reproducirlo.
+ */
+interface Props {
+  /** Ruta del video, ya con la base del sitio. */
+  src: string;
+  /** Imagen que se ve hasta que arranca. */
+  poster: string | undefined;
+  /** Qué muestra, para lectores de pantalla. */
+  alt: string;
+}
+
+const { src, poster, alt } = Astro.props;
+---
+
+<video
+  class="video-mision"
+  data-video-mision
+  src={src}
+  poster={poster}
+  aria-label={alt}
+  width="1920"
+  height="1080"
+  controls
+  muted
+  loop
+  playsinline
+  preload="none"
+></video>
+
+<script>
+  import { iniciarVideoMision } from '../scripts/video-mision';
+
+  iniciarVideoMision();
+</script>
+
+<style>
+  /* cover: la imagen de espera trae los costados extendidos (ver README) y así no se ven. */
+  .video-mision {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

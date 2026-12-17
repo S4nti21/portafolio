@@ -7,8 +7,10 @@ resumen: 'App web en producción para Productos Weidmann, el negocio de mi famil
 problema: 'Los pedidos se seguían a mano, en papel y por WhatsApp, sin un lugar donde ver en qué estado estaba cada uno. Además, las espadas que la empresa presta a sus clientes para armar brochets gigantes muchas veces no volvían.'
 resultado: 'Está en producción y se usa todos los días en el local y el depósito: reemplazó al papel y a WhatsApp en el seguimiento de los pedidos, y cada espada prestada queda registrada hasta que vuelve.'
 stack: ['React 18', 'Vite 5', 'React Router', 'Supabase', 'PWA (Workbox)', 'ESLint 9', 'Vitest']
-imagen: '../../assets/misiones/productos-weidmann.jpg'
-imagenAlt: 'La app de Productos Weidmann en un celular, una tablet y una computadora, abierta en el inicio con el resumen de la semana: pedidos y préstamos activos.'
+imagen: '../../assets/misiones/productos-weidmann.webp'
+imagenAlt: 'Cierre del video: las pantallas de la app de Productos Weidmann ensartadas en una espada, junto a la lista de pedidos, espadas y cuentas corrientes.'
+video: '/videos/productos-weidmann.mp4'
+videoAlt: 'Los pedidos pasan del papel y WhatsApp a la app, que muestra su estado en tiempo real, quién tiene cada espada y las cuentas corrientes.'
 holograma:
   logo: '../../assets/misiones/hologramas/productos-weidmann-logo.webp'
   luz: '../../assets/misiones/hologramas/productos-weidmann-luz.webp'

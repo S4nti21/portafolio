@@ -22,6 +22,7 @@ const personajes = obtenerPersonajes();
       <template data-energia={energia}>
         <Image
           class="personaje__pieza"
+          data-energia={energia}
           src={imagen}
           alt=""
           height={708}
@@ -81,6 +82,11 @@ const personajes = obtenerPersonajes();
     transition:
       opacity 0.6s var(--curva-hoja),
       transform 0.6s var(--curva-hoja);
+  }
+
+  /* Yoda viene saltando: en vez de apoyarse en el piso, queda en el aire, a la altura del texto. */
+  .personaje :global(.personaje__pieza[data-energia='verde']) {
+    bottom: 17.5%;
   }
 
   .personaje :global(.personaje__pieza[data-visible]) {

@@ -28,6 +28,19 @@ const misiones = defineCollection({
       imagen: image().optional(),
       /** Descripción de la imagen para lectores de pantalla. */
       imagenAlt: z.string().optional(),
+      /**
+       * Video de la misión, en public/videos/. En su página va en el lugar de `imagen`, que queda
+       * como imagen de espera y para redes.
+       */
+      video: z
+        .string()
+        .regex(
+          /^\/videos\/[\w-]+\.mp4$/,
+          'Va como /videos/nombre.mp4 (el archivo, en public/videos/)',
+        )
+        .optional(),
+      /** Qué muestra el video, para lectores de pantalla. */
+      videoAlt: z.string().optional(),
       /** Portada de la tarjeta del inicio como holograma. Sin esto, la tarjeta usa `imagen`. */
       holograma: z
         .object({

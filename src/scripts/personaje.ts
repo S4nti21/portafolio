@@ -27,6 +27,7 @@ function congelar(imagen: HTMLImageElement): HTMLCanvasElement {
   const escala = Math.min(window.devicePixelRatio || 1, DPR_MAXIMO);
   const lienzo = document.createElement('canvas');
   lienzo.className = imagen.className;
+  lienzo.dataset.energia = imagen.dataset.energia;
   lienzo.width = Math.round(imagen.naturalWidth * escala);
   lienzo.height = Math.round(imagen.naturalHeight * escala);
   // Con medidas explícitas: con srcset, naturalWidth viene corregido por densidad y no

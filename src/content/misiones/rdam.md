@@ -17,8 +17,10 @@ stack:
   - 'Docker Compose'
   - 'GitHub Actions'
 repo: 'https://github.com/S4nti21/RDAM'
-imagen: '../../assets/misiones/rdam.png'
-imagenAlt: 'Portada del proyecto: una notebook con el panel del ciudadano y sus solicitudes, junto a un certificado de deuda alimentaria y un sobre de email.'
+imagen: '../../assets/misiones/rdam.webp'
+imagenAlt: 'Cierre del video: RDAM, certificados digitales de deuda alimentaria, con sus tecnologías y la pantalla de inicio del sistema.'
+video: '/videos/rdam.mp4'
+videoAlt: 'El certificado se pide y se paga online, un operador revisa la solicitud y ya no puede volver atrás.'
 holograma:
   logo: '../../assets/misiones/hologramas/rdam-logo.webp'
   luz: '../../assets/misiones/hologramas/rdam-luz.webp'

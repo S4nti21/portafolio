@@ -17,8 +17,10 @@ stack:
   - 'Mapbox'
   - 'Leaflet'
 repo: 'https://github.com/AaronJuarez-P/Proyecto-aTuPuerta-PP2'
-imagen: '../../assets/misiones/atupuerta.jpg'
-imagenAlt: 'Logo de ATuPuerta: un marcador de mapa con una casa y una caja, y el lema "Todo lo que necesitás, en un solo lugar".'
+imagen: '../../assets/misiones/atupuerta.webp'
+imagenAlt: 'Cierre del video: ATuPuerta, delivery para comercios de cualquier rubro, con sus tecnologías y la web en una computadora y un celular.'
+video: '/videos/atupuerta.mp4'
+videoAlt: 'Frente a las apps que cobran hasta un 30 %, cada comercio vende con delivery, con seguimiento en vivo y entrega con código.'
 holograma:
   logo: '../../assets/misiones/hologramas/atupuerta-logo.webp'
   luz: '../../assets/misiones/hologramas/atupuerta-luz.webp'
