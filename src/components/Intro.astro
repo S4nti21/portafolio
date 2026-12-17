@@ -115,6 +115,24 @@ const esOverlay = modo === 'superpuesta';
     display: block;
   }
 
+  /* Salida: el cielo se funde sobre la página mientras la cámara baja (ver intro.ts). */
+  .intro--superpuesta[data-saliendo] {
+    display: block;
+    pointer-events: none;
+    animation: fundido 0.6s ease-in-out forwards;
+  }
+
+  .intro[data-saliendo] :is(.intro__animada, .intro__estatica, .intro__saltar) {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  @keyframes fundido {
+    to {
+      opacity: 0;
+    }
+  }
+
   .intro__cielo {
     position: absolute;
     inset: 0;

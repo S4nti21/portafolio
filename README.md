@@ -1,10 +1,10 @@
 # Portafolio · Santiago Weidmann
 
-Portafolio personal de **Santiago Weidmann**, desarrollador de software Jr. (Java · React · JavaScript) en Santa Fe, Argentina. La temática es Star Wars: un campo estelar animado, una intro con texto en perspectiva y cuatro "colores de energía" para elegir.
+Portafolio personal de **Santiago Weidmann**, desarrollador de software Jr. (Java · React · JavaScript) en Santa Fe, Argentina. La temática es Star Wars: un campo estelar animado, una intro con texto en perspectiva, cuatro "colores de energía" para elegir y algunos efectos de las películas (ver [Efectos](#efectos)).
 
 - **Sitio estático** con [Astro](https://astro.build) 7 y TypeScript en modo estricto.
 - **CSS propio** con custom properties, sin frameworks de UI ni librerías de animación.
-- **JavaScript solo donde hace falta**: el campo estelar, la intro, el selector de energía, el encendido de los sables y el personaje de Contacto.
+- **JavaScript solo donde hace falta**: el campo estelar, la intro, el selector de energía, el encendido de los sables, el personaje de Contacto y los [efectos](#efectos).
 - **Accesible**:
   - Se usa entero con teclado y tiene contraste AA.
   - Respeta "reducir movimiento".
@@ -45,7 +45,7 @@ src/
 ├─ content/misiones/    ← una misión (proyecto) por archivo .md
 ├─ assets/              ← foto, fondos opcionales, imágenes de misiones, personajes y la fuente Star Jedi
 ├─ components/          ← secciones y piezas de la interfaz
-├─ scripts/             ← campo estelar, intro, energía, sables y personaje (TypeScript)
+├─ scripts/             ← campo estelar, intro, energía, sables, personaje y efectos (TypeScript)
 ├─ styles/              ← tokens.css (colores, fuentes y medidas) y global.css
 ├─ layouts/Base.astro   ← <head>, fuentes, SEO y fondo de estrellas
 └─ pages/               ← inicio, /intro, /misiones/[slug], 404 y robots.txt
@@ -78,6 +78,7 @@ Otros cambios frecuentes:
   - Reemplazá `src/assets/foto-perfil.webp` por otra con el mismo nombre.
   - Conviene que sea vertical y de al menos 1000 px de ancho, para que se vea nítida en celulares y pantallas de alta densidad. Se recorta a 4:5 y Astro genera las versiones AVIF y WebP.
   - Actualizá también `historia.fotoAlt`.
+  - Borrá `src/assets/foto-relieve.webp`: es el relieve de la foto de ahora, para la [luz del sable](#efectos). Sin ese archivo la foto nueva se ve normal, sin el efecto. Para volver a tenerlo hay que generar el relieve de la foto nueva (el formato está explicado en `src/scripts/luz-sable.ts`).
 - **CV**: reemplazá el PDF de `public/cv/` por otro con el mismo nombre, o cambiá la ruta en `contacto.cv`.
 - **Colores de energía**:
   - Los valores están en `src/styles/tokens.css`: cada color tiene `--energia-*` y su versión `--energia-*-rgb`, y tenés que cambiar las dos.
@@ -102,6 +103,7 @@ Cada archivo `.md` de `src/content/misiones/` es una misión. El nombre del arch
    | `orden`                  | Sí            | Posición en la lista (menor = primero).                                          |
    | `repo` / `demo`          | No            | URLs completas, con `https://`. Aparecen como botones en la página de la misión. |
    | `imagen` / `imagenAlt`   | No            | Portada y su descripción (ver abajo).                                            |
+   | `holograma`              | No            | Portada de la tarjeta del inicio como holograma (ver abajo).                     |
    | `borrador`               | No            | Con `true`, solo se ve con `npm run dev`. Por defecto es `false`.                |
 
    El `resultado` tiene que responder al `problema`: qué cambió gracias al proyecto, mejor con un número o un hito concreto. Las funcionalidades van en "La solución".
@@ -118,11 +120,38 @@ imagenAlt: 'Pantalla principal de la app con el listado de turnos'
 - Formato recomendado: horizontal 16:9, de al menos 1600 × 900 px, en JPG, PNG, WebP o AVIF.
 - Si la imagen es vertical, por ejemplo un celular, agregale a los costados el mismo fondo hasta llegar a 1,9:1 (por ejemplo, 2194 × 1152). Así se ve entera en la página de la misión y al compartirla en redes. Si la usás vertical, en la página de la misión se recorta casi entera.
 - Sin transparencia: en la tarjeta, lo transparente deja ver el fondo difuminado. Un logo con fondo transparente conviene ponerlo sobre un fondo oscuro, como en `atupuerta.jpg`.
-- Astro la optimiza y genera varios tamaños. En la tarjeta se ve entera, sobre un fondo hecho con la misma imagen difuminada. En la página de la misión se recorta a 16:9.
+- Astro la optimiza y genera varios tamaños. En la tarjeta (si la misión no tiene holograma) se ve entera, sobre un fondo hecho con la misma imagen difuminada. En la página de la misión se recorta a 16:9.
 - La misma imagen se usa para compartir la misión en redes.
 - Sin imagen, se muestra el nombre en clave en contorno.
 
+**Holograma**: con este grupo, la tarjeta del inicio muestra el logo como un holograma que pasa a sus colores con el mouse encima (en el celular, al llegar al centro de la pantalla). La página de la misión y la imagen para redes siguen usando `imagen`.
+
+```yaml
+holograma:
+  logo: '../../assets/misiones/hologramas/mi-proyecto-logo.webp'
+  luz: '../../assets/misiones/hologramas/mi-proyecto-luz.webp'
+  fondo: '#0a1727'
+  alt: 'Logo de mi proyecto'
+```
+
+- `logo`: el logo a color, con fondo transparente.
+- `luz`: lo que se enciende en celeste. Es una imagen del mismo tamaño que `logo` donde solo cuenta la transparencia: lo opaco brilla y lo transparente no.
+- `fondo`: el color que queda detrás del logo cuando pasa a color.
+- `alt`: descripción del logo para lectores de pantalla.
+
 Si un campo falta o tiene un formato inválido, `npm run dev` y `npm run build` muestran el error con el archivo y el campo.
+
+## Efectos
+
+| Efecto                                                | Dónde está                                                           |
+| ----------------------------------------------------- | -------------------------------------------------------------------- |
+| Hologramas en las tarjetas de las misiones            | `components/Holograma.astro` y `scripts/hologramas.ts`               |
+| Salto al hiperespacio al tocar "Ver misión"           | `scripts/salto.ts`, `scripts/campo-estelar.ts` y `styles/global.css` |
+| Cortinilla en los demás cambios de página             | `styles/global.css`                                                  |
+| La cámara baja cuando termina la intro                | `scripts/intro.ts` y `styles/global.css`                             |
+| La luz del sable sobre la foto de Mi historia (WebGL) | `scripts/luz-sable.ts` y `components/Historia.astro`                 |
+
+Con "reducir movimiento" no se anima nada. Sin JavaScript, o si el navegador no soporta alguno, la web funciona igual sin ese efecto.
 
 ## Cambiar fondos
 
@@ -215,6 +244,7 @@ Otros detalles:
 
 - En la home se muestra sola **una vez por sesión**, porque queda guardado en `sessionStorage`. Para verla de nuevo, usá "Ver intro" en el pie o abrí el sitio en una pestaña nueva.
 - Se cierra con "Saltar intro", `Esc` o `Enter`.
+- Al terminar o saltarla, el contenido sube desde abajo, como si bajara la cámara. Si entraste por un ancla (por ejemplo `/#contacto`), solo se funde.
 - `/intro/` la muestra sola y termina con "Ver de nuevo" e "Ir al portafolio".
 - Si el sistema tiene activado "reducir movimiento", se muestra una versión estática.
 

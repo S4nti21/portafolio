@@ -261,6 +261,87 @@ dd {
   content: ', ';
 }
 
+/*
+ * Cambios de página, como en las películas. Cortinilla: la página nueva barre a la anterior.
+ * Salto al hiperespacio (al abrir una misión, ver src/scripts/salto.ts): el contenido se va,
+ * queda el cielo, y en la página nueva aparece mientras las estrellas vuelven a ser puntos.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: none;
+  }
+
+  ::view-transition-new(root) {
+    animation: cortinilla 0.75s cubic-bezier(0.45, 0.05, 0.4, 1) both;
+    mask: linear-gradient(100deg, #000 47%, transparent 53%) 100% 0 / 230% 100% no-repeat;
+  }
+
+  html[data-salto='ida'] body > :is(header, main, footer) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s;
+  }
+
+  /* La foto de la página anterior queda arriba y se va hacia adelante. */
+  html[data-salto='llegada']::view-transition-old(root) {
+    z-index: 1;
+    animation: salto-sale 0.3s ease-in both;
+  }
+
+  html[data-salto='llegada']::view-transition-new(root) {
+    animation: none;
+    mask: none;
+  }
+
+  html[data-salto='llegada'] body > :is(header, main, footer) {
+    animation: salto-llega 0.5s ease-out 0.1s backwards;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * La cámara baja cuando termina la intro: queda el cielo y la página sube desde abajo.
+   * Se mueven las capas y no <main>, así las estrellas siguen entre los fondos y el texto.
+   */
+  html[data-camara] :is(.barra, .capa-fondo, .capa-contenido) {
+    animation: camara 1.5s cubic-bezier(0.22, 0.8, 0.25, 1) backwards;
+  }
+
+  /* Sin esto el inicio recortaría el nombre mientras sube. */
+  html[data-camara] .hero {
+    overflow: clip visible;
+  }
+}
+
+@keyframes camara {
+  from {
+    translate: 0 70vh;
+  }
+}
+
+@keyframes cortinilla {
+  to {
+    mask-position: 0 0;
+  }
+}
+
+@keyframes salto-sale {
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes salto-llega {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Movimiento reducido: sin transiciones ni animaciones */
 @media (prefers-reduced-motion: reduce) {
   *,

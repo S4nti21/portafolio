@@ -4,14 +4,23 @@
  * - 3 capas con cantidad máxima, densidad (px² por estrella), tamaño, velocidad con el
  *   scroll, deriva por segundo y paralaje con el mouse propios.
  * - Titileo con seno por estrella y tintes cálidos/fríos.
- * - Scroll y mouse suavizados (lerp 0.1 y 0.05).
+ * - Scroll y mouse suavizados según el tiempo: responden igual a 60 que a 144 Hz.
  * - Estrella fugaz cada 7–17 s.
+ * - Cuando la cámara baja al terminar la intro, cada capa se mueve según su profundidad.
+ * - Salto al hiperespacio: las estrellas se estiran al abrir una misión y vuelven a puntos
+ *   en la página nueva (ver src/scripts/salto.ts).
  * - devicePixelRatio con tope en 1.75.
  * - Se pausa con la pestaña oculta y mientras la intro está abierta.
  * - Con prefers-reduced-motion dibuja un solo cuadro estático.
  */
 
-import { INTRO_ABIERTA, INTRO_CERRADA } from './eventos';
+import {
+  CAMARA_BAJA,
+  INTRO_ABIERTA,
+  INTRO_CERRADA,
+  SALTO_CANCELADO,
+  SALTO_INICIADO,
+} from './eventos';
 
 interface ConfigCapa {
   /** Cantidad máxima de estrellas. */
@@ -67,11 +76,16 @@ const SORTEO_TINTES = [0, 0, 0, 1, 2] as const;
 
 const DPR_MAXIMO = 1.75;
 const PASO_MAXIMO = 0.05;
-const SUAVIZADO_SCROLL = 0.1;
-const SUAVIZADO_MOUSE = 0.05;
+/** Rigidez del suavizado, en 1/s: a 60 Hz es acercarse un 10 % (scroll) y un 5 % (mouse) por cuadro. */
+const RIGIDEZ_SCROLL = 6.32;
+const RIGIDEZ_MOUSE = 3.08;
 const ALFA_ESTATICO = 0.85;
 const DURACION_FUGAZ = 1.1;
 const PRIMERA_FUGAZ = 5;
+/** Lo que tardan las estrellas en volver a ser puntos al llegar de un salto, en segundos. */
+const DURACION_LLEGADA = 0.7;
+/** Scroll que recorre el cielo cuando baja la cámara, en altos de pantalla. */
+const RECORRIDO_CAMARA = 1.8;
 
 function crearCapa(config: ConfigCapa): Capa {
   const porTinte: Estrella[][] = TINTES_UNICOS.map(() => []);
@@ -86,6 +100,11 @@ function crearCapa(config: ConfigCapa): Capa {
     });
   }
   return { ...config, porTinte, visibles: porTinte.map(() => []) };
+}
+
+/** Parte del camino que se recorre en `segundos`, igual en uno o en varios cuadros. */
+function suavizado(rigidez: number, segundos: number): number {
+  return 1 - Math.exp(-rigidez * segundos);
 }
 
 /** Módulo positivo (el % de JS conserva el signo). */
@@ -114,6 +133,9 @@ class CampoEstelar {
   private mouseSuaveX = 0;
   private mouseSuaveY = 0;
   private fugaz: EstrellaFugaz | null = null;
+  /** Salto en curso: de puntos a líneas (ida) o al revés (llegada). */
+  private salto: { sentido: 'ida' | 'llegada'; inicio: number; duracion: number } | null = null;
+  private camara: { inicio: number; duracion: number } | null = null;
   private proximaFugaz = PRIMERA_FUGAZ;
   private redimensionPendiente = true;
 
@@ -130,8 +152,14 @@ class CampoEstelar {
     document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
     document.addEventListener(INTRO_ABIERTA, this.alAbrirIntro);
     document.addEventListener(INTRO_CERRADA, this.alCerrarIntro);
+    document.addEventListener(CAMARA_BAJA, this.alBajarCamara);
+    document.addEventListener(SALTO_INICIADO, this.alSaltar);
+    document.addEventListener(SALTO_CANCELADO, this.alCancelarSalto);
     this.consultaMovimiento.addEventListener('change', this.alCambiarMovimiento);
     this.pausadoPorIntro = document.documentElement.dataset.intro === 'abierta';
+    if (document.documentElement.dataset.salto === 'llegada') {
+      this.salto = { sentido: 'llegada', inicio: 0, duracion: DURACION_LLEGADA };
+    }
     this.arrancar();
   }
 
@@ -157,9 +185,10 @@ class CampoEstelar {
     const paso = Math.min(PASO_MAXIMO, (ahora - this.ultimo) / 1000);
     this.ultimo = ahora;
     this.tiempo += paso;
-    this.scrollSuave += (this.scrollY - this.scrollSuave) * SUAVIZADO_SCROLL;
-    this.mouseSuaveX += (this.mouseX - this.mouseSuaveX) * SUAVIZADO_MOUSE;
-    this.mouseSuaveY += (this.mouseY - this.mouseSuaveY) * SUAVIZADO_MOUSE;
+    const mouse = suavizado(RIGIDEZ_MOUSE, paso);
+    this.scrollSuave += (this.scrollY - this.scrollSuave) * suavizado(RIGIDEZ_SCROLL, paso);
+    this.mouseSuaveX += (this.mouseX - this.mouseSuaveX) * mouse;
+    this.mouseSuaveY += (this.mouseY - this.mouseSuaveY) * mouse;
     this.dibujar(false);
   };
 
@@ -190,14 +219,52 @@ class CampoEstelar {
     return true;
   }
 
+  /** Lo que le falta recorrer a la cámara, en px de scroll: 0 cuando está quieta. */
+  private descenso(): number {
+    const camara = this.camara;
+    if (!camara) return 0;
+    const avance = (this.tiempo - camara.inicio) / camara.duracion;
+    if (avance < 1) return (1 - avance) ** 3 * this.alto * RECORRIDO_CAMARA;
+    this.camara = null;
+    return 0;
+  }
+
+  /** Cuánto están estiradas las estrellas: 0 son puntos; 1, el salto a toda velocidad. */
+  private estiramiento(): number {
+    const salto = this.salto;
+    if (!salto) return 0;
+    const avance = Math.min(1, (this.tiempo - salto.inicio) / salto.duracion);
+    if (salto.sentido === 'ida') return avance ** 3;
+    if (avance < 1) return (1 - avance) ** 3;
+    this.salto = null;
+    delete document.documentElement.dataset.salto;
+    return 0;
+  }
+
+  /** Suma al trazo una estrella estirada desde el centro, cada una a su velocidad. */
+  private trazar(x: number, y: number, estrella: Estrella, estirado: number): void {
+    const centroX = this.ancho / 2;
+    const centroY = this.alto / 2;
+    const cola = 1 - 0.25 * estirado;
+    const cabeza = 1 + 1.6 * estirado * (0.4 + estrella.fase / 6.28);
+    this.ctx.moveTo(centroX + (x - centroX) * cola, centroY + (y - centroY) * cola);
+    this.ctx.lineTo(centroX + (x - centroX) * cabeza + 0.1, centroY + (y - centroY) * cabeza);
+  }
+
   private dibujar(estatico: boolean): void {
     if (this.redimensionPendiente && !this.ajustarTamano()) return;
     const { ctx, ancho, alto, tiempo } = this;
     ctx.clearRect(0, 0, ancho, alto);
 
-    const scroll = estatico ? 0 : this.scrollSuave;
+    const scroll = estatico ? 0 : this.scrollSuave - this.descenso();
     const mouseX = estatico ? 0 : this.mouseSuaveX;
     const mouseY = estatico ? 0 : this.mouseSuaveY;
+    const estirado = estatico ? 0 : this.estiramiento();
+    if (estirado > 0) {
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgb(${215 - 60 * estirado}, ${230 - 20 * estirado}, 255)`;
+      ctx.globalAlpha = 0.45 + 0.55 * estirado;
+    }
 
     this.capas.forEach((capa, indiceCapa) => {
       const desplazamiento = scroll * capa.velocidadScroll + tiempo * capa.deriva;
@@ -205,12 +272,21 @@ class CampoEstelar {
       const paralajeY = -mouseY * capa.paralaje;
       const lado = capa.tamano;
       const conHalo = indiceCapa === CAPAS.length - 1;
+      // Las líneas de cada capa van en un solo trazo.
+      if (estirado > 0) {
+        ctx.lineWidth = lado * (1 + estirado);
+        ctx.beginPath();
+      }
 
       capa.visibles.forEach((grupo, indiceTinte) => {
         ctx.fillStyle = `rgb(${TINTES_UNICOS[indiceTinte] ?? TINTES_UNICOS[0]})`;
         for (const estrella of grupo) {
           const y = envolver(estrella.y * alto - desplazamiento + paralajeY, alto);
           const x = envolver(estrella.x * ancho + paralajeX, ancho);
+          if (estirado > 0) {
+            this.trazar(x, y, estrella, estirado);
+            continue;
+          }
           const alfa = estatico
             ? estrella.alfa * ALFA_ESTATICO
             : estrella.alfa *
@@ -224,10 +300,11 @@ class CampoEstelar {
           }
         }
       });
+      if (estirado > 0) ctx.stroke();
     });
     ctx.globalAlpha = 1;
 
-    if (!estatico) this.dibujarFugaz();
+    if (!estatico && estirado === 0) this.dibujarFugaz();
   }
 
   private dibujarFugaz(): void {
@@ -293,12 +370,25 @@ class CampoEstelar {
 
   private readonly alAbrirIntro = (): void => {
     this.pausadoPorIntro = true;
+    this.camara = null;
     this.detener();
   };
 
   private readonly alCerrarIntro = (): void => {
     this.pausadoPorIntro = false;
     this.arrancar();
+  };
+
+  private readonly alBajarCamara = (evento: CustomEvent<number>): void => {
+    this.camara = { inicio: this.tiempo, duracion: evento.detail / 1000 };
+  };
+
+  private readonly alSaltar = (evento: CustomEvent<number>): void => {
+    this.salto = { sentido: 'ida', inicio: this.tiempo, duracion: evento.detail / 1000 };
+  };
+
+  private readonly alCancelarSalto = (): void => {
+    this.salto = null;
   };
 
   private readonly alCambiarMovimiento = (evento: MediaQueryListEvent): void => {

@@ -23,6 +23,12 @@ stack: ['Java', 'Spring', 'MySQL']
 # demo: 'https://tu-demo.com'
 # imagen: '../../assets/misiones/mi-proyecto.webp'
 # imagenAlt: 'Qué se ve en la imagen'
+# Opcional: la tarjeta del inicio muestra el logo como holograma (ver README).
+# holograma:
+#   logo: '../../assets/misiones/hologramas/mi-proyecto-logo.webp'
+#   luz: '../../assets/misiones/hologramas/mi-proyecto-luz.webp'
+#   fondo: '#0a1727'
+#   alt: 'Logo de mi proyecto'
 # Posición en la lista (menor = primero).
 orden: 4
 # true = solo se ve con npm run dev. Pasalo a false para publicarla.

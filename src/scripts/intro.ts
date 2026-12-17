@@ -5,11 +5,14 @@
  *   un script inline antes del primer pintado) o con el botón "Ver intro".
  * - Modo "sola": página /intro. Al terminar muestra "Fin de la intro".
  *
+ * En la home, al terminar o saltarla, la cámara baja: el cielo de la intro se funde con el de la
+ * página mientras el contenido sube desde abajo (ver global.css).
+ *
  * El nombre que se aleja se dibuja en el canvas: si fuera texto HTML, al aparecer grande
  * a los ~5 s Chrome lo tomaría como Largest Contentful Paint y empeoraría la métrica.
  * El texto del crawl sí es HTML (se lee con lectores de pantalla).
  */
-import { INTRO_ABIERTA, INTRO_CERRADA } from './eventos';
+import { CAMARA_BAJA, INTRO_ABIERTA, INTRO_CERRADA } from './eventos';
 import { reencenderHoja } from './hojas';
 
 type Modo = 'superpuesta' | 'sola';
@@ -41,6 +44,15 @@ const TIEMPOS = {
   fundidoFinalDura: 0.9,
   fin: 23.5,
 } as const;
+
+/** Lo que tarda la cámara en bajar (igual que la animación "camara" de global.css). */
+const DURACION_CAMARA_MS = 1500;
+/** Lo que tarda el overlay en fundirse (igual que la animación "fundido" de Intro.astro). */
+const DURACION_FUNDIDO_MS = 600;
+/** El sable del inicio se enciende cuando el nombre ya casi frenó. */
+const RETRASO_SABLE_MS = 1150;
+/** Más abajo que esto (se entró por un ancla) la cámara no mueve nada. */
+const SCROLL_MAXIMO_CAMARA = 40;
 
 const CANTIDAD_ESTRELLAS = 520;
 const DPR_MAXIMO = 1.75;
@@ -91,6 +103,8 @@ class Intro {
   private turno = 0;
   private familiaNombre = 'sans-serif';
   private colorNombre = '#ffc83d';
+  /** Temporizadores de la salida en curso. */
+  private esperas: number[] = [];
 
   constructor(
     private readonly raiz: HTMLElement,
@@ -135,6 +149,7 @@ class Intro {
 
   /** Relanza la intro desde el botón "Ver intro". */
   private abrir(): void {
+    this.cancelarSalida();
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.documentElement.dataset.intro = 'abierta';
     marcarVista();
@@ -212,13 +227,48 @@ class Intro {
 
   private cerrar(): void {
     const teniaFoco = this.raiz.contains(document.activeElement);
+    const animar = !this.consultaMovimiento.matches;
+    const conCamara = animar && window.scrollY < SCROLL_MAXIMO_CAMARA;
+    if (animar) this.fundir();
     delete document.documentElement.dataset.intro;
     this.raiz.style.opacity = '';
     this.fijarPaginaInerte(false);
     document.dispatchEvent(new Event(INTRO_CERRADA));
+    if (conCamara) this.bajarCamara();
     const hojaHero = document.querySelector<HTMLElement>('[data-hoja="hero"]');
-    if (hojaHero) reencenderHoja(hojaHero);
+    if (hojaHero) reencenderHoja(hojaHero, conCamara ? RETRASO_SABLE_MS : undefined);
     if (teniaFoco) document.getElementById('contenido')?.focus({ preventScroll: true });
+  }
+
+  /** El overlay, ya sin el nombre, se funde sobre la página sin recibir foco ni clics. */
+  private fundir(): void {
+    this.dibujarCielo(false);
+    this.raiz.dataset.saliendo = '';
+    this.raiz.inert = true;
+    this.despues(DURACION_FUNDIDO_MS, () => this.quitarOverlay());
+  }
+
+  private quitarOverlay(): void {
+    delete this.raiz.dataset.saliendo;
+    this.raiz.inert = false;
+  }
+
+  private bajarCamara(): void {
+    document.documentElement.dataset.camara = '';
+    document.dispatchEvent(new CustomEvent(CAMARA_BAJA, { detail: DURACION_CAMARA_MS }));
+    this.despues(DURACION_CAMARA_MS, () => delete document.documentElement.dataset.camara);
+  }
+
+  private despues(ms: number, accion: () => void): void {
+    this.esperas.push(window.setTimeout(accion, ms));
+  }
+
+  /** Si la intro se reabre en plena salida, no quedan temporizadores ni restos de la anterior. */
+  private cancelarSalida(): void {
+    this.esperas.forEach((espera) => window.clearTimeout(espera));
+    this.esperas = [];
+    this.quitarOverlay();
+    delete document.documentElement.dataset.camara;
   }
 
   private esperandoFuentes(): boolean {
@@ -339,6 +389,11 @@ class Intro {
     const recorrido = -avance * (this.alto * 1.9 + this.altoCrawl);
     this.crawl.style.transform = `translateX(-50%) rotateX(27deg) translateY(${recorrido.toFixed(1)}px)`;
 
+    // En la home el final es la cámara que baja (ver cerrar); en /intro se funde hasta el fin.
+    if (this.modo === 'superpuesta') {
+      if (e >= t.fundidoFinal) this.terminar();
+      return;
+    }
     this.raiz.style.opacity = (1 - limitar((e - t.fundidoFinal) / t.fundidoFinalDura)).toFixed(3);
     if (e > t.fin) this.terminar();
   }

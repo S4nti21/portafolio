@@ -1,0 +1,202 @@
+---
+/**
+ * Portada de una misión como holograma: el logo en celeste, proyectado desde abajo. Con el
+ * mouse sobre la tarjeta (o el teclado en su botón) una línea de luz sube y lo deja a color.
+ * En pantallas sin mouse lo hace src/scripts/hologramas.ts al llegar al centro.
+ */
+import { getImage, Image } from 'astro:assets';
+import type { Mision } from '../utils/misiones';
+
+interface Props {
+  holograma: NonNullable<Mision['data']['holograma']>;
+}
+
+const { logo, luz, fondo, alt } = Astro.props.holograma;
+// La máscara va en el CSS, en una sola medida: alcanza para pantallas de densidad 2.
+const mascara = await getImage({ src: luz, width: Math.min(720, luz.width), format: 'webp' });
+const anchos = [...[360, 720].filter((ancho) => ancho < logo.width), logo.width];
+---
+
+<div
+  class="holograma"
+  data-holograma
+  style={`--holo-luz: url('${mascara.src}'); --holo-fondo: ${fondo};`}
+>
+  <div class="holograma__haz" aria-hidden="true"></div>
+  <div class="holograma__proyeccion" aria-hidden="true">
+    <div class="holograma__luz holograma__marco"></div>
+  </div>
+  <div class="holograma__color">
+    <div class="holograma__marco">
+      <Image
+        class="holograma__logo"
+        src={logo}
+        alt={alt}
+        widths={anchos}
+        sizes="(min-width: 30em) 420px, 76vw"
+      />
+    </div>
+  </div>
+  <div class="holograma__barrido" aria-hidden="true"></div>
+</div>
+
+<script>
+  import { iniciarHologramas } from '../scripts/hologramas';
+
+  iniciarHologramas();
+</script>
+
+<style>
+  .holograma {
+    --curva: cubic-bezier(0.45, 0.05, 0.4, 1);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* Misma caja para la luz y para el logo a color: así coinciden al cambiar. */
+  .holograma__marco {
+    position: absolute;
+    inset: 0;
+    width: min(76%, 420px);
+    height: 66%;
+    margin: auto;
+  }
+
+  /* El haz sale de un emisor abajo y se abre hasta la altura del logo. */
+  .holograma__haz {
+    position: absolute;
+    bottom: 7%;
+    left: 15%;
+    width: 70%;
+    height: 68%;
+    background: linear-gradient(
+      to top,
+      rgb(var(--holograma-rgb) / 0.26),
+      rgb(var(--holograma-rgb) / 0.07) 60%,
+      transparent
+    );
+    clip-path: polygon(43% 100%, 57% 100%, 100% 0, 0 0);
+  }
+
+  .holograma::after {
+    content: '';
+    position: absolute;
+    bottom: calc(7% - 3px);
+    left: 44%;
+    width: 12%;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(var(--holograma-rgb) / 0.9);
+    box-shadow: 0 0 14px 4px rgb(var(--holograma-rgb) / 0.55);
+  }
+
+  /* El brillo va en el envoltorio: en el mismo elemento, la máscara lo recortaría. */
+  .holograma__proyeccion {
+    position: absolute;
+    inset: 0;
+    filter: drop-shadow(0 0 5px rgb(var(--holograma-rgb) / 0.75))
+      drop-shadow(0 0 16px rgb(var(--holograma-rgb) / 0.4));
+    /* A saltos: Firefox rehace el brillo en cada cambio de opacidad, y continuo se traba. */
+    animation: parpadeo 4.6s step-end infinite;
+    /* Lejos de la pantalla no se dibuja. En Chrome, además, la máscara se baja al acercarse. */
+    content-visibility: auto;
+  }
+
+  .holograma__luz {
+    background: repeating-linear-gradient(
+      180deg,
+      var(--color-holograma) 0 2px,
+      rgb(var(--holograma-rgb) / 0.55) 2px 4px
+    );
+    -webkit-mask: var(--holo-luz) center / contain no-repeat;
+    mask: var(--holo-luz) center / contain no-repeat;
+  }
+
+  .holograma__color {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--holo-fondo);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.7s var(--curva);
+  }
+
+  .holograma__marco :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* La línea de luz que sube junto con el color. */
+  .holograma__barrido {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .holograma__barrido::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--color-blanco);
+    box-shadow: 0 0 12px 3px rgb(var(--holograma-rgb));
+  }
+
+  :global(.mision:hover) .holograma__color,
+  :global(.mision:focus-within) .holograma__color,
+  .holograma[data-color] .holograma__color {
+    clip-path: inset(0);
+  }
+
+  :global(.mision:hover) .holograma__barrido,
+  :global(.mision:focus-within) .holograma__barrido,
+  .holograma[data-color] .holograma__barrido {
+    animation: barrido 0.7s var(--curva);
+  }
+
+  @keyframes barrido {
+    0% {
+      opacity: 1;
+      transform: none;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+  }
+
+  /* Parpadeo leve, como una transmisión: dos caídas cortas en cada vuelta, sin transiciones. */
+  @keyframes parpadeo {
+    0%,
+    100% {
+      opacity: 0.95;
+    }
+    42% {
+      opacity: 1;
+    }
+    44% {
+      opacity: 0.8;
+    }
+    46% {
+      opacity: 0.97;
+    }
+    78% {
+      opacity: 0.9;
+    }
+    79% {
+      opacity: 0.76;
+    }
+    80% {
+      opacity: 0.96;
+    }
+  }
+</style>

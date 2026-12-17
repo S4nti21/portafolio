@@ -19,6 +19,11 @@ stack:
 repo: 'https://github.com/AaronJuarez-P/Proyecto-aTuPuerta-PP2'
 imagen: '../../assets/misiones/atupuerta.jpg'
 imagenAlt: 'Logo de ATuPuerta: un marcador de mapa con una casa y una caja, y el lema "Todo lo que necesitás, en un solo lugar".'
+holograma:
+  logo: '../../assets/misiones/hologramas/atupuerta-logo.webp'
+  luz: '../../assets/misiones/hologramas/atupuerta-luz.webp'
+  fondo: '#0d1714'
+  alt: 'Logo de ATuPuerta: todo lo que necesitás, en un solo lugar.'
 orden: 3
 borrador: false
 ---

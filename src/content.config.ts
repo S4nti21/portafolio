@@ -28,6 +28,19 @@ const misiones = defineCollection({
       imagen: image().optional(),
       /** Descripción de la imagen para lectores de pantalla. */
       imagenAlt: z.string().optional(),
+      /** Portada de la tarjeta del inicio como holograma. Sin esto, la tarjeta usa `imagen`. */
+      holograma: z
+        .object({
+          /** Logo a sus colores, con fondo transparente. */
+          logo: image(),
+          /** Lo que se enciende: blanco sobre transparente, donde la opacidad es el brillo. */
+          luz: image(),
+          /** Color de fondo cuando pasa a color, en hexadecimal. */
+          fondo: z.string().regex(/^#[0-9a-f]{6}$/i),
+          /** Descripción del logo para lectores de pantalla. */
+          alt: z.string(),
+        })
+        .optional(),
       /** Posición en la lista (menor = primero). */
       orden: z.number(),
       /** Si es true, la misión solo se ve en desarrollo (npm run dev). */

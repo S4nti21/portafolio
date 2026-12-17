@@ -20,6 +20,8 @@ const BASE = '/';
 export default defineConfig({
   site: SITIO,
   base: BASE,
+  // Permite pedir por adelantado los links con data-astro-prefetch (las misiones, para el salto).
+  prefetch: true,
   integrations: [
     sitemap({
       // La intro sola es un extra del portafolio: no hace falta indexarla.

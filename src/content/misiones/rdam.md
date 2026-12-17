@@ -19,6 +19,11 @@ stack:
 repo: 'https://github.com/S4nti21/RDAM'
 imagen: '../../assets/misiones/rdam.png'
 imagenAlt: 'Portada del proyecto: una notebook con el panel del ciudadano y sus solicitudes, junto a un certificado de deuda alimentaria y un sobre de email.'
+holograma:
+  logo: '../../assets/misiones/hologramas/rdam-logo.webp'
+  luz: '../../assets/misiones/hologramas/rdam-luz.webp'
+  fondo: '#0a1727'
+  alt: 'RDAM: certificados digitales de deuda alimentaria.'
 orden: 2
 borrador: false
 ---

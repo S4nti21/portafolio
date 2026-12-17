@@ -9,6 +9,11 @@ resultado: 'Está en producción y se usa todos los días en el local y el depó
 stack: ['React 18', 'Vite 5', 'React Router', 'Supabase', 'PWA (Workbox)', 'ESLint 9', 'Vitest']
 imagen: '../../assets/misiones/productos-weidmann.jpg'
 imagenAlt: 'La app de Productos Weidmann en un celular, una tablet y una computadora, abierta en el inicio con el resumen de la semana: pedidos y préstamos activos.'
+holograma:
+  logo: '../../assets/misiones/hologramas/productos-weidmann-logo.webp'
+  luz: '../../assets/misiones/hologramas/productos-weidmann-luz.webp'
+  fondo: '#f1c751'
+  alt: 'Logo de Productos Weidmann.'
 orden: 1
 borrador: false
 ---

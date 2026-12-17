@@ -5,6 +5,8 @@
 
 const UMBRAL_VISIBLE = 0.3;
 const RETRASO_REENCENDIDO_MS = 250;
+/** Encendido pendiente de cada hoja: uno nuevo anula el anterior. */
+const pendientes = new WeakMap<HTMLElement, number>();
 
 const movimientoReducido = (): boolean =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,12 +35,16 @@ export function iniciarHojas(): void {
 }
 
 /** Apaga la hoja al instante y la vuelve a encender (se usa al cerrar la intro). */
-export function reencenderHoja(hoja: HTMLElement): void {
+export function reencenderHoja(hoja: HTMLElement, retraso = RETRASO_REENCENDIDO_MS): void {
   if (movimientoReducido()) return;
+  window.clearTimeout(pendientes.get(hoja));
   hoja.style.transition = 'none';
   delete hoja.dataset.encendida;
   // Fuerza el cálculo de estilos para que el apagado no se anime.
   void hoja.offsetWidth;
   hoja.style.transition = '';
-  window.setTimeout(() => encender(hoja), RETRASO_REENCENDIDO_MS);
+  pendientes.set(
+    hoja,
+    window.setTimeout(() => encender(hoja), retraso),
+  );
 }

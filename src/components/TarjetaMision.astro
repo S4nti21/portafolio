@@ -1,6 +1,7 @@
 ---
 import type { Mision } from '../utils/misiones';
 import { ruta } from '../utils/rutas';
+import Holograma from './Holograma.astro';
 import PortadaMision from './PortadaMision.astro';
 
 interface Props {
@@ -14,7 +15,11 @@ const idTitulo = `mision-${mision.id}`;
 
 <article class="mision" aria-labelledby={idTitulo}>
   <div class="mision__portada">
-    <PortadaMision mision={mision} sizes="(min-width: 64em) min(648px, 50vw), 100vw" entera />
+    {data.holograma ? (
+      <Holograma holograma={data.holograma} />
+    ) : (
+      <PortadaMision mision={mision} sizes="(min-width: 64em) min(648px, 50vw), 100vw" entera />
+    )}
   </div>
 
   <div class="mision__cuerpo">
@@ -48,12 +53,18 @@ const idTitulo = `mision-${mision.id}`;
     </ul>
 
     <div>
-      <a class="boton" href={ruta(`/misiones/${mision.id}/`)}>
+      <a class="boton" href={ruta(`/misiones/${mision.id}/`)} data-saltar data-astro-prefetch>
         Ver misión <span class="sr-only">{data.codigo}</span>
       </a>
     </div>
   </div>
 </article>
+
+<script>
+  import { iniciarSalto } from '../scripts/salto';
+
+  iniciarSalto();
+</script>
 
 <style>
   .mision {

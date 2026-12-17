@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import CampoEstelar from '../components/CampoEstelar.astro';
 import Seo from '../components/Seo.astro';
 import { CLAVE_ENERGIA, ENERGIAS } from '../data/energias';
+import { CLAVE_SALTO } from '../data/salto';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -48,10 +49,10 @@ const idsEnergia = ENERGIAS.map((energia) => energia.id);
     <meta name="theme-color" content="#030308" />
 
     <!--
-      Antes del primer pintado: marca que hay JS y aplica la energía guardada,
-      así los colores no parpadean al cargar.
+      Antes del primer pintado: marca que hay JS, aplica la energía guardada (así los colores
+      no parpadean al cargar) y anota si se llegó saltando (ver src/scripts/salto.ts).
     -->
-    <script is:inline define:vars={{ idsEnergia, CLAVE_ENERGIA }}>
+    <script is:inline define:vars={{ idsEnergia, CLAVE_ENERGIA, CLAVE_SALTO }}>
       const raiz = document.documentElement;
       raiz.classList.add('js');
       try {
@@ -62,6 +63,20 @@ const idsEnergia = ENERGIAS.map((energia) => energia.id);
       } catch {
         // Sin acceso a localStorage (modo privado estricto): queda la energía por defecto.
       }
+      try {
+        if (sessionStorage.getItem(CLAVE_SALTO) === location.pathname) {
+          raiz.setAttribute('data-salto', 'llegada');
+        }
+        sessionStorage.removeItem(CLAVE_SALTO);
+      } catch {
+        // Sin sessionStorage no hay llegada: la página entra como siempre.
+      }
+      window.addEventListener('pageswap', (evento) => {
+        evento.viewTransition?.ready.catch(() => {
+          // Al irse de la página su transición se descarta: es lo esperado. Sin esto, Firefox
+          // lo anota como error en la consola.
+        });
+      });
     </script>
     <slot name="head" />
 

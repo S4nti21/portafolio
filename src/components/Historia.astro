@@ -26,7 +26,7 @@ const anchos = [...[352, 440, 696, 880].filter((ancho) => ancho < foto.width), f
       </dl>
     </div>
 
-    <div class="historia__foto">
+    <div class="historia__foto" data-luz>
       <Picture
         class="historia__imagen"
         src={foto}
@@ -36,9 +36,42 @@ const anchos = [...[352, 440, 696, 880].filter((ancho) => ancho < foto.width), f
         widths={anchos}
         sizes="(min-width: 30em) 440px, calc(100vw - 40px)"
       />
+      {/* La foto iluminada por el sable se dibuja acá, encima de la de siempre. */}
+      <canvas class="historia__luz" data-luz-lienzo aria-hidden="true" />
     </div>
   </div>
 </section>
+
+<script>
+  // La luz del sable (src/scripts/luz-sable.ts) se descarga recién al acercarse a la foto, y
+  // después de la carga: no compite con lo que se está viendo.
+  const marco = document.querySelector<HTMLElement>('[data-luz]');
+  const lienzo = marco?.querySelector<HTMLCanvasElement>('[data-luz-lienzo]');
+
+  const montar = () =>
+    void import('../scripts/luz-sable')
+      .then((modulo) => marco && lienzo && modulo.montarLuzSable(marco, lienzo))
+      .catch(() => {
+        // Si algo no carga, queda la foto de siempre.
+      });
+  const enUnMomentoLibre = () =>
+    'requestIdleCallback' in window
+      ? window.requestIdleCallback(montar, { timeout: 1000 })
+      : setTimeout(montar, 200);
+
+  if (marco && lienzo && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (!entradas.some((entrada) => entrada.isIntersecting)) return;
+        observador.disconnect();
+        if (document.readyState === 'complete') enUnMomentoLibre();
+        else window.addEventListener('load', enUnMomentoLibre, { once: true });
+      },
+      { rootMargin: '300px' },
+    );
+    observador.observe(marco);
+  }
+</script>
 
 <style>
   .historia {
@@ -107,6 +140,20 @@ const anchos = [...[352, 440, 696, 880].filter((ancho) => ancho < foto.width), f
     border: 1px solid var(--borde-14);
     border-radius: var(--radio);
     background: var(--color-panel-foto);
+    /* El dedo de costado mueve el sable; lo vertical y el zoom siguen siendo del navegador. */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .historia__luz {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
+  .historia__luz[data-activa] {
+    opacity: 1;
   }
 
   .historia__foto :global(img) {

@@ -15,6 +15,10 @@
   --color-panel-foto: #07070d;
   --color-velo: rgb(3 3 8 / 0.6);
 
+  /* Holograma de las portadas: el celeste de la película, el mismo con cualquier energía. */
+  --color-holograma: #c4ecff;
+  --holograma-rgb: 110 196 255;
+
   /* Texto claro con distintas opacidades (todas cumplen contraste AA sobre el fondo) */
   --texto-90: rgb(243 238 231 / 0.9);
   --texto-88: rgb(243 238 231 / 0.88);
@@ -67,7 +71,7 @@
   /* Movimiento */
   --curva-hoja: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Brillos de energía. Solo brilla lo que está encendido: los sables y la energía elegida. */
+  /* Brillos de energía. Solo brilla lo encendido: sables, energía elegida y hologramas. */
   --brillo-hoja:
     0 0 4px 1px var(--acc), 0 0 12px 3px var(--acc), 0 0 32px 4px rgb(var(--accrgb) / 0.45);
 
