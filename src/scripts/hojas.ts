@@ -8,6 +8,8 @@ const RETRASO_REENCENDIDO_MS = 250;
 /** Encendido pendiente de cada hoja: uno nuevo anula el anterior. */
 const pendientes = new WeakMap<HTMLElement, number>();
 
+let iniciadas = false;
+
 const movimientoReducido = (): boolean =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -16,6 +18,9 @@ function encender(hoja: HTMLElement): void {
 }
 
 export function iniciarHojas(): void {
+  // La llaman el sable y la ruta de Educación: se observa una sola vez.
+  if (iniciadas) return;
+  iniciadas = true;
   const hojas = document.querySelectorAll<HTMLElement>('[data-hoja]');
   if (movimientoReducido() || !('IntersectionObserver' in window)) {
     hojas.forEach(encender);

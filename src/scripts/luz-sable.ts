@@ -1,6 +1,6 @@
 /**
- * La luz del sable sobre la foto de Mi historia: se apaga la luz y un sable ilumina la cara con la
- * energía elegida. WebGL directo, sin librerías. Historia.astro descarga este archivo recién al
+ * La luz del sable sobre la foto de Educación: se apaga la luz y un sable ilumina la cara con la
+ * energía elegida. WebGL directo, sin librerías. Educacion.astro descarga este archivo recién al
  * acercarse a la foto, y nunca con movimiento reducido; WebGL se prepara cuando ya se la mira.
  *
  * El relieve (src/assets/foto-relieve.webp) es de esa foto: rojo y verde son la orientación de la
@@ -8,6 +8,7 @@
  * el archivo no hay efecto y la foto queda como siempre).
  */
 import { ENERGIA_CAMBIADA, INTRO_CERRADA } from './eventos';
+import { colorEnergia, crearPrograma } from './webgl';
 
 const relieves = import.meta.glob<string>('../assets/foto-relieve.webp', {
   eager: true,
@@ -63,22 +64,6 @@ float nucleo=smoothstep(.021,.014,h),halo=.010/(h*h*9.+.010)*.85+.05/(h*3.+.14)*
 o=mix(o,vec3(1.),nucleo*m*step(.01,e));o+=c*c*halo*m*e*(1.-nucleo);
 gl_FragColor=vec4(sqrt(clamp(o,0.,1.)),1.);}`;
 
-function crearPrograma(gl: WebGLRenderingContext): WebGLProgram | null {
-  const programa = gl.createProgram();
-  for (const [tipo, codigo] of [
-    [gl.VERTEX_SHADER, VERTICES],
-    [gl.FRAGMENT_SHADER, FRAGMENTOS],
-  ] as const) {
-    const sombreador = gl.createShader(tipo);
-    if (!sombreador) return null;
-    gl.shaderSource(sombreador, codigo);
-    gl.compileShader(sombreador);
-    gl.attachShader(programa, sombreador);
-  }
-  gl.linkProgram(programa);
-  return gl.getProgramParameter(programa, gl.LINK_STATUS) ? programa : null;
-}
-
 function subirTextura(gl: WebGLRenderingContext, unidad: number, imagen: TexImageSource): void {
   gl.activeTexture(gl.TEXTURE0 + unidad);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -109,13 +94,6 @@ function recortar(foto: HTMLImageElement): HTMLCanvasElement {
       recorte.height,
     );
   return recorte;
-}
-
-/** Color de la energía elegida, de 0 a 1. */
-function colorEnergia(): [number, number, number] {
-  const valores = getComputedStyle(document.documentElement).getPropertyValue('--accrgb');
-  const [r = 0, g = 0, b = 0] = valores.trim().split(/\s+/).map(Number);
-  return [r / 255, g / 255, b / 255];
 }
 
 /** Se resuelve cuando se ve al menos media foto, con la intro cerrada y la cámara quieta. */
@@ -168,7 +146,7 @@ export async function montarLuzSable(marco: HTMLElement, lienzo: HTMLCanvasEleme
   await alMirarLaFoto(marco);
   const gl = lienzo.getContext('webgl', { antialias: false, alpha: false });
   if (!gl) return;
-  const programa = crearPrograma(gl);
+  const programa = crearPrograma(gl, VERTICES, FRAGMENTOS);
   if (!programa) return;
   gl.useProgram(programa);
   // Un solo triángulo que cubre todo el lienzo.

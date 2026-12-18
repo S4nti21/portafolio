@@ -4,7 +4,9 @@
  * (Las misiones están aparte, en src/content/misiones/.)
  */
 
-export type IdSeccion = 'historia' | 'entrenamiento' | 'misiones' | 'contacto';
+import type { Icono } from './iconos';
+
+export type IdSeccion = 'educacion' | 'entrenamiento' | 'misiones' | 'contacto';
 
 export interface Seccion {
   /** Título grande de la sección. */
@@ -18,12 +20,36 @@ export interface Dato {
   valor: string;
 }
 
+export interface Estudio {
+  titulo: string;
+  institucion: string;
+  /** Años como se leen: "2024 – 2026" o "Desde 2027". */
+  periodo: string;
+  /** En la ruta de Educación: punto lleno si está terminada, aro si no. */
+  terminado?: boolean;
+}
+
+export interface Herramienta {
+  nombre: string;
+  /** Nombre del ícono en data/iconos.ts. */
+  icono: Icono;
+}
+
+export interface GrupoHabilidades {
+  /** Subtítulo del grupo (Backend, Frontend…). Si no hay, el nivel es un solo grupo. */
+  titulo?: string;
+  habilidades: string[];
+}
+
 export interface NivelEntrenamiento {
   rango: string;
   descripcion: string;
-  /** Largo del sable, de 0 a 1. Sin largo, el nivel se muestra sin sable. */
-  largo?: number;
-  habilidades: string[];
+  /** Cada habilidad es una piedra; cada grupo, una pila. */
+  grupos: GrupoHabilidades[];
+  /** Las piedras quedan en el aire en vez de apiladas: todavía se está aprendiendo. */
+  enElAire?: boolean;
+  /** Grilla de herramientas con ícono, junto a las piedras. */
+  toolkit?: { titulo: string; herramientas: Herramienta[] };
 }
 
 export interface Perfil {
@@ -37,24 +63,20 @@ export interface Perfil {
   };
   secciones: Record<IdSeccion, Seccion>;
   hero: {
-    presentacion: string;
+    /** Atajos que se ven solo en pantallas sin menú (menos de 1024 px). */
     botonPrincipal: string;
     botonSecundario: string;
   };
-  historia: {
-    destacado: string;
-    texto: string;
+  educacion: {
+    /** Del más nuevo al más viejo. */
+    estudios: Estudio[];
     datos: Dato[];
     fotoAlt: string;
   };
   entrenamiento: {
     niveles: NivelEntrenamiento[];
   };
-  misiones: {
-    bajada: string;
-  };
   contacto: {
-    bajada: string;
     email: string;
     linkedin: string;
     github: string;
@@ -96,30 +118,32 @@ export const perfil: Perfil = {
     codigoPais: 'AR',
   },
   secciones: {
-    historia: { titulo: 'Mi historia', enlace: 'Mi historia' },
+    educacion: { titulo: 'Educación', enlace: 'Educación' },
     entrenamiento: { titulo: 'Entrenamiento', enlace: 'Entrenamiento' },
     misiones: { titulo: 'Misiones', enlace: 'Misiones' },
     contacto: { titulo: 'Contacto', enlace: 'Contacto' },
   },
   hero: {
-    presentacion:
-      'Desarrollador de software junior en Santa Fe, Argentina. Hago aplicaciones web con Java, Spring y React.',
     botonPrincipal: 'Ver misiones',
     botonSecundario: 'Contacto',
   },
-  historia: {
-    destacado:
-      'La primera app que puse en producción la hice para el negocio de mi familia. Se usa todos los días.',
-    texto:
-      'Programación, desarrollo web y bases de datos los aprendí en la carrera y haciendo proyectos. Con esa app, además, aprendí a entender primero cómo trabaja la gente y a escribir código después. Ahora quiero seguir aprendiendo en un equipo.',
+  educacion: {
+    estudios: [
+      {
+        titulo: 'Ciclo de Licenciatura en Ciberseguridad',
+        institucion: 'Universidad Gastón Dachary (UGD)',
+        periodo: 'Desde 2027',
+      },
+      {
+        titulo: 'Técnico Superior en Desarrollo de Software',
+        institucion: 'Instituto de Estudios Superiores (I.E.S.)',
+        periodo: '2024 – 2026',
+        terminado: true,
+      },
+    ],
     datos: [
       { etiqueta: 'Vivo en', valor: 'Santa Fe, Argentina' },
-      {
-        etiqueta: 'Título',
-        valor: 'Técnico Superior en Desarrollo de Software, recibido en el I.E.S.',
-      },
-      { etiqueta: 'Idiomas', valor: 'Español nativo, inglés técnico' },
-      { etiqueta: 'Busco', valor: 'Mi primer trabajo, full-time o junior' },
+      { etiqueta: 'Idiomas', valor: 'Español nativo, inglés técnico básico' },
     ],
     fotoAlt: 'Retrato de Santiago Weidmann',
   },
@@ -128,27 +152,59 @@ export const perfil: Perfil = {
       {
         rango: 'Caballero',
         descripcion: 'Lo que uso con confianza',
-        largo: 1,
-        habilidades: ['Java', 'Spring', 'JavaScript', 'React', 'HTML5', 'CSS3', 'MySQL'],
+        grupos: [
+          {
+            titulo: 'Backend',
+            habilidades: ['Java', 'Spring Boot', 'Spring Security', 'Node.js', 'Express'],
+          },
+          {
+            titulo: 'Frontend',
+            habilidades: ['JavaScript', 'TypeScript', 'React', 'Angular', 'Astro', 'HTML5', 'CSS3'],
+          },
+          { titulo: 'Bases de datos', habilidades: ['MySQL', 'Supabase', 'PostgreSQL'] },
+        ],
       },
       {
         rango: 'Padawan',
-        descripcion: 'Lo que estoy entrenando',
-        largo: 0.55,
-        habilidades: ['Angular', 'Node.js', 'TypeScript', 'Astro'],
+        descripcion: 'Lo que empiezo a estudiar',
+        enElAire: true,
+        grupos: [
+          {
+            habilidades: [
+              'Criptografía',
+              'Hardening',
+              'Seguridad de redes',
+              'Hacking ético',
+              'DevSecOps',
+              'Seguridad en la nube',
+            ],
+          },
+        ],
       },
       {
         rango: 'Arsenal',
         descripcion: 'Herramientas del día a día',
-        habilidades: ['Git y GitHub', 'IA aplicada al desarrollo (prompting)'],
+        grupos: [{ habilidades: ['Git', 'GitHub', 'Docker', 'GitHub Actions', 'Vite'] }],
+        toolkit: {
+          titulo: 'IA toolkit',
+          herramientas: [
+            { nombre: 'Claude Code', icono: 'square-terminal' },
+            { nombre: 'MCP', icono: 'plug' },
+            { nombre: 'Skills', icono: 'wrench' },
+            { nombre: 'Sub-agentes', icono: 'bot' },
+            { nombre: 'Hooks', icono: 'webhook' },
+            { nombre: 'Prompt engineering', icono: 'message-square-code' },
+            { nombre: 'Spec-driven development', icono: 'clipboard-list' },
+            { nombre: 'RAG', icono: 'file-search' },
+            { nombre: 'Function calling', icono: 'square-function' },
+            { nombre: 'Evals', icono: 'gauge' },
+            { nombre: 'Guardrails', icono: 'shield-check' },
+          ],
+        },
       },
     ],
   },
-  misiones: {
-    bajada: 'Mis proyectos: una app que ya está en producción y otros que hice como estudiante.',
-  },
   contacto: {
-    bajada: 'Si buscás un desarrollador junior, escribime.',
     email: 'sweidmann13@gmail.com',
     linkedin: 'https://www.linkedin.com/in/santiago-weidmann/',
     github: 'https://github.com/S4nti21',
@@ -161,14 +217,14 @@ export const perfil: Perfil = {
   },
   intro: {
     lineaInicial: 'Hace no tanto tiempo, en una ciudad no tan lejana…',
-    episodio: 'Episodio I',
-    tituloEpisodio: 'Las espadas perdidas',
+    episodio: 'Episodio II',
+    tituloEpisodio: 'El lado seguro',
     parrafos: [
-      'Los pedidos de Productos Weidmann viven entre papeles y mensajes de WhatsApp, y las espadas que la empresa presta para armar brochets gigantes muchas veces no vuelven.',
-      'Santiago Weidmann, desarrollador de software de Santa Fe, decide construir la app que ponga orden en el negocio de su familia y siga cada espada hasta que vuelva a casa…',
+      'Santiago Weidmann ya es Técnico Superior en Desarrollo de Software: aprendió a construir aplicaciones web de punta a punta.',
+      'Ahora empieza una nueva etapa, la Licenciatura en Ciberseguridad, para aprender también a defenderlas…',
     ],
     resumenEstatico:
-      'Santiago Weidmann, desarrollador de software de Santa Fe, decide construir la app que ponga orden en el negocio de su familia y siga cada espada hasta que vuelva a casa.',
+      'Santiago Weidmann ya es Técnico Superior en Desarrollo de Software. Ahora empieza la Licenciatura en Ciberseguridad, para aprender también a defender lo que construye.',
   },
   seo: {
     titulo: 'Santiago Weidmann · Desarrollador de Software Jr. (Java · React)',

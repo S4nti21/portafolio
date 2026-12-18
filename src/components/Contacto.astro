@@ -18,7 +18,6 @@ const enlacesExternos = [
     <h2 id="contacto-titulo" class="titulo">
       {secciones.contacto.titulo}
     </h2>
-    <p class="contacto__bajada">{contacto.bajada}</p>
     <a class="contacto__email" href={mailto}>
       {contacto.email}
     </a>
@@ -53,14 +52,6 @@ const enlacesExternos = [
 <style>
   .contacto {
     padding-bottom: clamp(64px, 7vw, 100px);
-  }
-
-  .contacto__bajada {
-    margin-top: 22px;
-    font-size: clamp(21px, 2.2vw, 31px);
-    font-weight: 500;
-    line-height: 1.35;
-    text-wrap: balance;
   }
 
   .contacto__email {
@@ -117,7 +108,6 @@ const enlacesExternos = [
 
     /* El texto nunca pasa por debajo del personaje. */
     .contacto > .titulo,
-    .contacto__bajada,
     .contacto__email,
     .contacto__acciones {
       max-width: calc(100% - var(--ancho-personaje) - 48px);

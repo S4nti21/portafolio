@@ -2,10 +2,10 @@
 import { getImage } from 'astro:assets';
 import foto from '../assets/foto-perfil.webp';
 import Contacto from '../components/Contacto.astro';
+import Educacion from '../components/Educacion.astro';
 import Entrenamiento from '../components/Entrenamiento.astro';
 import Footer from '../components/Footer.astro';
 import Hero from '../components/Hero.astro';
-import Historia from '../components/Historia.astro';
 import Intro from '../components/Intro.astro';
 import Misiones from '../components/Misiones.astro';
 import Nav from '../components/Nav.astro';
@@ -33,7 +33,13 @@ const persona = {
     addressCountry: perfil.ubicacion.codigoPais,
   },
   sameAs: [perfil.contacto.linkedin, perfil.contacto.github],
-  knowsAbout: perfil.entrenamiento.niveles.flatMap((nivel) => nivel.habilidades),
+  // Sin lo que está "en el aire": se va a estudiar, todavía no se sabe.
+  knowsAbout: perfil.entrenamiento.niveles
+    .filter((nivel) => !nivel.enElAire)
+    .flatMap((nivel) => [
+      ...nivel.grupos.flatMap((grupo) => grupo.habilidades),
+      ...(nivel.toolkit?.herramientas.map((herramienta) => herramienta.nombre) ?? []),
+    ]),
 };
 ---
 
@@ -60,7 +66,7 @@ const persona = {
   <Nav />
   <main id="contenido" tabindex="-1">
     <Hero />
-    <Historia />
+    <Educacion />
     <Entrenamiento />
     <Misiones />
     <Contacto />

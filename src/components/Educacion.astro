@@ -1,0 +1,241 @@
+---
+import { Picture } from 'astro:assets';
+import foto from '../assets/foto-perfil.webp';
+import { perfil } from '../data/perfil';
+
+const { educacion, secciones } = perfil;
+// Anchos a generar: nunca más grandes que el original (Astro no agranda imágenes).
+const anchos = [...[352, 440, 696, 880].filter((ancho) => ancho < foto.width), foto.width];
+---
+
+<section id="educacion" class="seccion" aria-labelledby="educacion-titulo">
+  <div class="contenedor seccion__interior educacion capa-contenido">
+    <div class="educacion__texto">
+      <h2 id="educacion-titulo" class="titulo">
+        {secciones.educacion.titulo}
+      </h2>
+      <ul class="educacion__estudios">
+        {educacion.estudios.map((estudio, indice) => (
+          <li class="educacion__estudio" data-terminada={estudio.terminado ? '' : undefined}>
+            {indice < educacion.estudios.length - 1 && (
+              <span
+                class:list={[
+                  'educacion__ruta',
+                  { 'educacion__ruta--pendiente': !estudio.terminado },
+                ]}
+                data-hoja="ruta"
+                aria-hidden="true"
+              />
+            )}
+            <h3 class="educacion__carrera">{estudio.titulo}</h3>
+            <p class="educacion__institucion">{estudio.institucion}</p>
+            <p class="educacion__periodo">{estudio.periodo}</p>
+          </li>
+        ))}
+      </ul>
+      <dl class="educacion__datos">
+        {educacion.datos.map((dato) => (
+          <div class="educacion__dato">
+            <dt class="etiqueta">{dato.etiqueta}</dt>
+            <dd>{dato.valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="educacion__foto" data-luz>
+      <Picture
+        class="educacion__imagen"
+        src={foto}
+        alt={educacion.fotoAlt}
+        formats={['avif']}
+        fallbackFormat="webp"
+        widths={anchos}
+        sizes="(min-width: 30em) 440px, calc(100vw - 40px)"
+      />
+      {/* La foto iluminada por el sable se dibuja acá, encima de la de siempre. */}
+      <canvas class="educacion__luz" data-luz-lienzo aria-hidden="true" />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { alAcercarse } from '../scripts/al-acercarse';
+  import { iniciarHojas } from '../scripts/hojas';
+
+  // La ruta entre las carreras se dibuja al llegar, como las hojas de los sables.
+  iniciarHojas();
+
+  // La luz del sable (src/scripts/luz-sable.ts) se descarga recién al acercarse a la foto, y
+  // después de la carga: no compite con lo que se está viendo.
+  const marco = document.querySelector<HTMLElement>('[data-luz]');
+  const lienzo = marco?.querySelector<HTMLCanvasElement>('[data-luz-lienzo]');
+
+  if (marco && lienzo && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    alAcercarse(marco, '300px', () => {
+      void import('../scripts/luz-sable')
+        .then((modulo) => modulo.montarLuzSable(marco, lienzo))
+        .catch(() => {
+          // Si algo no carga, queda la foto de siempre.
+        });
+    });
+  }
+</script>
+
+<style>
+  .educacion {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    align-items: center;
+    gap: clamp(44px, 6vw, 100px);
+    padding-top: clamp(40px, 4vw, 56px);
+  }
+
+  .educacion__texto {
+    /* Lo que ocupa la ruta a la izquierda: los datos se alinean con las carreras. */
+    --sangria: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* La ruta: una línea que une las carreras, con un punto en cada una. */
+  .educacion__estudios {
+    --separacion: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--separacion);
+    margin: 8px 0 0;
+    padding: 0 0 0 var(--sangria);
+    list-style: none;
+  }
+
+  .educacion__estudio {
+    /* Altura del medio del primer renglón del título, donde va el punto. */
+    --renglon: calc(clamp(22px, 2.2vw, 30px) * 0.625);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* El punto: lleno y encendido si está terminada; aro si todavía no. */
+  .educacion__estudio::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--renglon) - 8px);
+    left: calc(-1 * var(--sangria));
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--acc);
+    border-radius: 50%;
+    background: var(--color-fondo);
+  }
+
+  .educacion__estudio[data-terminada]::before {
+    background: var(--acc);
+    box-shadow: 0 0 12px 2px rgb(var(--accrgb) / 0.55);
+  }
+
+  .educacion__ruta {
+    position: absolute;
+    top: calc(var(--renglon) + 10px);
+    bottom: calc(10px - var(--separacion) - var(--renglon));
+    left: calc(7px - var(--sangria));
+    width: 2px;
+    background: var(--acc);
+    box-shadow: 0 0 8px rgb(var(--accrgb) / 0.5);
+    transform-origin: center bottom;
+    transition: transform 1.2s var(--curva-hoja);
+  }
+
+  /* Lo que falta recorrer hasta una carrera sin terminar va punteado. */
+  .educacion__ruta--pendiente {
+    background:
+      linear-gradient(var(--acc), var(--acc)) bottom / 100% 58% no-repeat,
+      repeating-linear-gradient(to top, var(--acc) 0 4px, transparent 4px 10px);
+    box-shadow: none;
+  }
+
+  :global(.js) .educacion__ruta:not([data-encendida]) {
+    transform: scaleY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .educacion__ruta:not([data-encendida]) {
+      transform: none;
+    }
+  }
+
+  .educacion__carrera {
+    font-size: clamp(22px, 2.2vw, 30px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .educacion__institucion {
+    font-size: 18px;
+    color: var(--texto-86);
+  }
+
+  .educacion__periodo {
+    font-size: 15px;
+    color: var(--texto-72);
+  }
+
+  .educacion__datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 24px 20px;
+    padding: 16px 0 0 var(--sangria);
+  }
+
+  .educacion__dato {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .educacion__dato dd {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .educacion__foto {
+    position: relative;
+    justify-self: center;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid var(--borde-14);
+    border-radius: var(--radio);
+    background: var(--color-panel-foto);
+    /* El dedo de costado mueve el sable; lo vertical y el zoom siguen siendo del navegador. */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .educacion__luz {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
+  .educacion__luz[data-activa] {
+    opacity: 1;
+  }
+
+  .educacion__foto :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

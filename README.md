@@ -42,6 +42,7 @@ Abrí <http://localhost:4321>. Los cambios se ven al instante.
 ```text
 src/
 ├─ data/perfil.ts       ← tus datos y todos los textos del sitio
+├─ data/iconos.ts       ← los íconos del IA toolkit
 ├─ content/misiones/    ← una misión (proyecto) por archivo .md
 ├─ assets/              ← foto, fondos opcionales, imágenes de misiones, personajes y la fuente Star Jedi
 ├─ components/          ← secciones y piezas de la interfaz
@@ -59,18 +60,17 @@ Las carpetas `diseno/` y `cv/` son referencias locales: el diseño original y el
 
 Todo el contenido está en **`src/data/perfil.ts`**, salvo las misiones. El archivo está tipado: si falta un campo o un nombre está mal escrito, te avisan el editor y `npm run check`.
 
-| Bloque          | Qué cambia                                                                                                                                                               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `nombre`, `rol` | El nombre del inicio y el rol que leen los buscadores. El tamaño del nombre está medido para "Santiago Weidmann": si lo cambiás, ajustá `.hero__nombre` en `Hero.astro`. |
-| `ubicacion`     | Ciudad, región y país para los datos de buscadores.                                                                                                                      |
-| `secciones`     | Título de cada sección y texto del menú.                                                                                                                                 |
-| `hero`          | Presentación y botones del inicio.                                                                                                                                       |
-| `historia`      | Frase destacada, texto, datos y texto alternativo de la foto.                                                                                                            |
-| `entrenamiento` | Niveles y habilidades. `largo` va de 0 a 1 y es el largo del sable. Un nivel sin `largo` se muestra sin sable.                                                           |
-| `misiones`      | Texto que va debajo del título de Misiones.                                                                                                                              |
-| `contacto`      | Email, LinkedIn, GitHub, CV y teléfono.                                                                                                                                  |
-| `intro`         | Textos de la intro.                                                                                                                                                      |
-| `seo`           | Título y descripción para buscadores y redes.                                                                                                                            |
+| Bloque          | Qué cambia                                                                                                                                                                                                                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nombre`, `rol` | El nombre del inicio y el rol que leen los buscadores. El tamaño del nombre está medido para "Santiago Weidmann": si lo cambiás, ajustá `.hero__nombre` en `Hero.astro`.                                                                                                                                 |
+| `ubicacion`     | Ciudad, región y país para los datos de buscadores.                                                                                                                                                                                                                                                      |
+| `secciones`     | Título de cada sección y texto del menú.                                                                                                                                                                                                                                                                 |
+| `hero`          | Botones del inicio. Solo se ven en pantallas de menos de 1024 px: desde ahí está el menú.                                                                                                                                                                                                                |
+| `educacion`     | Estudios (título, institución y años; `terminado: true` pinta lleno su punto en la ruta), datos y texto alternativo de la foto.                                                                                                                                                                          |
+| `entrenamiento` | Niveles, grupos de habilidades (cada habilidad es una piedra y cada grupo, una pila) y el IA toolkit. Con `enElAire: true` las piedras no se apilan: es para lo que todavía se está estudiando, y eso no se les pasa a los buscadores. Cada `icono` del `toolkit` tiene que existir en `data/iconos.ts`. |
+| `contacto`      | Email, LinkedIn, GitHub, CV y teléfono.                                                                                                                                                                                                                                                                  |
+| `intro`         | Textos de la intro.                                                                                                                                                                                                                                                                                      |
+| `seo`           | Título y descripción para buscadores y redes.                                                                                                                                                                                                                                                            |
 
 Otros cambios frecuentes:
 
@@ -78,7 +78,7 @@ Otros cambios frecuentes:
 - **Foto**:
   - Reemplazá `src/assets/foto-perfil.webp` por otra con el mismo nombre.
   - Conviene que sea vertical y de al menos 1000 px de ancho, para que se vea nítida en celulares y pantallas de alta densidad. Se recorta a 4:5 y Astro genera las versiones AVIF y WebP.
-  - Actualizá también `historia.fotoAlt`.
+  - Actualizá también `educacion.fotoAlt`.
   - Borrá `src/assets/foto-relieve.webp`: es el relieve de la foto de ahora, para la [luz del sable](#efectos). Sin ese archivo la foto nueva se ve normal, sin el efecto. Para volver a tenerlo hay que generar el relieve de la foto nueva (el formato está explicado en `src/scripts/luz-sable.ts`).
 - **CV**: reemplazá el PDF de `public/cv/` por otro con el mismo nombre, o cambiá la ruta en `contacto.cv`.
 - **Colores de energía**:
@@ -158,13 +158,15 @@ Si un campo falta o tiene un formato inválido, `npm run dev` y `npm run build` 
 
 ## Efectos
 
-| Efecto                                                | Dónde está                                                           |
-| ----------------------------------------------------- | -------------------------------------------------------------------- |
-| Hologramas en las tarjetas de las misiones            | `components/Holograma.astro` y `scripts/hologramas.ts`               |
-| Salto al hiperespacio al tocar "Ver misión"           | `scripts/salto.ts`, `scripts/campo-estelar.ts` y `styles/global.css` |
-| Cortinilla en los demás cambios de página             | `styles/global.css`                                                  |
-| La cámara baja cuando termina la intro                | `scripts/intro.ts` y `styles/global.css`                             |
-| La luz del sable sobre la foto de Mi historia (WebGL) | `scripts/luz-sable.ts` y `components/Historia.astro`                 |
+| Efecto                                              | Dónde está                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Hologramas en las tarjetas de las misiones          | `components/Holograma.astro` y `scripts/hologramas.ts`                                                 |
+| Salto al hiperespacio al tocar "Ver misión"         | `scripts/salto.ts`, `scripts/campo-estelar.ts` y `styles/global.css`                                   |
+| Cortinilla en los demás cambios de página           | `styles/global.css`                                                                                    |
+| La cámara baja cuando termina la intro              | `scripts/intro.ts` y `styles/global.css`                                                               |
+| La luz del sable sobre la foto de Educación (WebGL) | `scripts/luz-sable.ts` y `components/Educacion.astro`                                                  |
+| La ruta entre las carreras de Educación             | `components/Educacion.astro` y `scripts/hojas.ts`                                                      |
+| Las piedras que levitan en Entrenamiento (WebGL)    | `scripts/levitacion.ts` (movimiento), `scripts/piedras.ts` (dibujo) y `components/Entrenamiento.astro` |
 
 Con "reducir movimiento" no se anima nada. Sin JavaScript, o si el navegador no soporta alguno, la web funciona igual sin ese efecto.
 
@@ -271,3 +273,4 @@ Otros detalles:
 - **Star Jedi**: © 1998 Boba Fonts (Davide Canavero), distribuida como freeware para uso personal. Si el sitio pasara a tener uso comercial, revisá la licencia o cambiala por otra fuente.
 - **Star Wars**: es una marca registrada de Lucasfilm Ltd. Este es un proyecto personal sin fines comerciales, inspirado en la saga.
 - **Personajes de Contacto**: Darth Vader, Obi-Wan Kenobi, Yoda, Mace Windu y los demás personajes de la saga son propiedad de Lucasfilm Ltd. Si el sitio pasara a tener uso comercial, reemplazalos por imágenes propias o con licencia.
+- **Íconos del IA toolkit**: [Lucide](https://lucide.dev), licencia ISC.

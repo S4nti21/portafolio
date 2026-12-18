@@ -1,36 +1,88 @@
 ---
+/**
+ * Entrenamiento: cada tecnología es una piedra con su nombre al lado. Las piedras las dibuja
+ * src/scripts/levitacion.ts en el lienzo, cada una en el lugar que deja [data-roca]; los nombres
+ * son texto normal. Sin JavaScript o sin WebGL quedan los nombres ordenados, sin huecos.
+ */
 import { perfil } from '../data/perfil';
 import FondoSeccion from './FondoSeccion.astro';
-import Sable from './Sable.astro';
+import Toolkit from './Toolkit.astro';
 
 const { entrenamiento, secciones } = perfil;
-/** Los sables de cada nivel se encienden escalonados. */
-const RETRASO_ENTRE_NIVELES = 0.15;
+
+/** Formas de piedra que arma src/scripts/piedras.ts. */
+const FORMAS = 6;
+/** Para que las pilas no queden parejas. */
+const JUEGO = [0, 5, -4, 3, -3, 4, -2];
+const ANCHOS_EN_EL_AIRE = [56, 44, 62, 50, 66, 48];
+
+/** Ancho de cada piedra de una pila: angostas arriba y anchas abajo. */
+function anchoEnPila(i: number, total: number): number {
+  const base = 46 + (24 * i) / Math.max(1, total - 1);
+  return Math.round(base + (i === total - 1 ? 0 : (JUEGO[i % JUEGO.length] ?? 0)));
+}
+
+let piedras = 0;
+const niveles = entrenamiento.niveles.map((nivel) => ({
+  ...nivel,
+  grupos: nivel.grupos.map((grupo) => ({
+    titulo: grupo.titulo,
+    etiqueta: `Habilidades: ${grupo.titulo ?? nivel.rango}`,
+    piedras: grupo.habilidades.map((nombre, i) => ({
+      nombre,
+      ancho: nivel.enElAire
+        ? (ANCHOS_EN_EL_AIRE[i % ANCHOS_EN_EL_AIRE.length] ?? 52)
+        : anchoEnPila(i, grupo.habilidades.length),
+      // Saltando de a cinco, dos piedras seguidas nunca tienen la misma forma.
+      forma: (piedras++ * 5 + 2) % FORMAS,
+    })),
+  })),
+}));
 ---
 
-<section id="entrenamiento" class="seccion" aria-labelledby="entrenamiento-titulo">
+<section
+  id="entrenamiento"
+  class="seccion entrenamiento"
+  aria-labelledby="entrenamiento-titulo"
+  data-levitacion
+>
   <FondoSeccion nombre="entrenamiento" />
+  <canvas class="entrenamiento__lienzo" data-lienzo-piedras aria-hidden="true"></canvas>
   <div class="contenedor seccion__interior capa-contenido">
     <h2 id="entrenamiento-titulo" class="titulo">
       {secciones.entrenamiento.titulo}
     </h2>
 
     <ul class="niveles">
-      {entrenamiento.niveles.map((nivel, indice) => (
-        <li class="nivel">
-          {nivel.largo !== undefined && (
-            <Sable variante="nivel" largo={nivel.largo} retraso={indice * RETRASO_ENTRE_NIVELES} />
-          )}
-          <div class="nivel__fila">
-            <div class="nivel__nombre">
-              <h3 class="nivel__rango">{nivel.rango}</h3>
-              <p class="nivel__descripcion">{nivel.descripcion}</p>
-            </div>
-            <ul class="lista-comas nivel__habilidades" aria-label={`Habilidades: ${nivel.rango}`}>
-              {nivel.habilidades.map((habilidad) => (
-                <li>{habilidad}</li>
+      {niveles.map((nivel) => (
+        <li
+          class:list={['nivel', { 'nivel--aire': nivel.enElAire, 'nivel--toolkit': nivel.toolkit }]}
+        >
+          <div class="nivel__nombre">
+            <h3 class="nivel__rango">{nivel.rango}</h3>
+            <p class="nivel__descripcion">{nivel.descripcion}</p>
+          </div>
+          <div class="nivel__contenido">
+            <div
+              class:list={['nivel__grupos', { 'nivel__grupos--varios': nivel.grupos.length > 1 }]}
+            >
+              {nivel.grupos.map((grupo) => (
+                <div class="grupo" data-grupo data-en-el-aire={nivel.enElAire ? '' : undefined}>
+                  {grupo.titulo && <h4 class="grupo__titulo etiqueta">{grupo.titulo}</h4>}
+                  <ul class="grupo__piedras" aria-label={grupo.etiqueta}>
+                    {grupo.piedras.map((piedra) => (
+                      <li class="habilidad" style={`--roca: ${piedra.ancho}`}>
+                        <span class="habilidad__roca" data-roca={piedra.forma} aria-hidden="true" />
+                        <span class="habilidad__nombre" data-flota>
+                          {piedra.nombre}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
+            {nivel.toolkit && <Toolkit {...nivel.toolkit} />}
           </div>
         </li>
       ))}
@@ -38,11 +90,45 @@ const RETRASO_ENTRE_NIVELES = 0.15;
   </div>
 </section>
 
+<script>
+  import { alAcercarse } from '../scripts/al-acercarse';
+
+  // Las piedras (src/scripts/levitacion.ts) se descargan recién al acercarse a la sección.
+  const seccion = document.querySelector<HTMLElement>('[data-levitacion]');
+
+  if (seccion) {
+    alAcercarse(seccion, '900px', () => {
+      void import('../scripts/levitacion')
+        .then((modulo) => modulo.montarLevitacion(seccion))
+        .catch(() => seccion.classList.add('sin-piedras'));
+    });
+  }
+</script>
+
 <style>
+  /* Lo que flota cerca del borde no agrega scroll de costado. */
+  .entrenamiento {
+    overflow-x: clip;
+  }
+
+  /* El lienzo de las piedras: va delante del fondo y de las estrellas, y detrás del texto. */
+  .entrenamiento__lienzo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--capa-contenido);
+    width: 100%;
+    height: 0;
+    pointer-events: none;
+  }
+
   .niveles {
+    /* Un "píxel" de piedra: en el celular son un poco más chicas. */
+    --px: 0.86px;
+    --columna: calc(76 * var(--px));
     display: flex;
     flex-direction: column;
-    gap: clamp(48px, 6vw, 80px);
+    gap: clamp(56px, 7vw, 96px);
     margin: clamp(40px, 5vw, 64px) 0 0;
     padding: 0;
     list-style: none;
@@ -51,12 +137,7 @@ const RETRASO_ENTRE_NIVELES = 0.15;
   .nivel {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-  }
-
-  .nivel__fila {
-    display: grid;
-    gap: 14px 48px;
+    gap: 28px;
   }
 
   .nivel__nombre {
@@ -79,17 +160,133 @@ const RETRASO_ENTRE_NIVELES = 0.15;
     color: var(--texto-78);
   }
 
-  .nivel__habilidades {
-    max-width: 34ch;
-    font-size: clamp(20px, 2.1vw, 29px);
+  .nivel__contenido,
+  .nivel__grupos {
+    display: grid;
+    gap: 44px 40px;
+  }
+
+  .grupo__titulo {
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .grupo__piedras {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .habilidad {
+    display: flex;
+    align-items: center;
+    font-size: clamp(19px, 1.7vw, 23px);
     font-weight: 500;
-    line-height: 1.45;
+    line-height: 1.3;
+  }
+
+  .habilidad__roca {
+    display: none;
+  }
+
+  /* Con JS, cada nombre deja al lado el lugar de su piedra. Las filas se tocan: es una pila. */
+  :global(.js) .grupo__piedras {
+    gap: 0;
+  }
+
+  :global(.js) .habilidad {
+    display: grid;
+    grid-template-columns: var(--columna) auto;
+    justify-content: start;
+    column-gap: 14px;
+    min-height: max(30px, calc(var(--roca) * var(--px) * 0.56));
+  }
+
+  :global(.js) .habilidad__roca {
+    display: block;
+    justify-self: center;
+    width: calc(var(--roca) * var(--px));
+    height: calc(var(--roca) * var(--px) * 0.56);
+  }
+
+  /* En el aire no se apilan: cada una por su lado, a distintas alturas. */
+  .nivel--aire .grupo__piedras {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 22px 24px;
+  }
+
+  :global(.js) .nivel--aire .habilidad {
+    position: relative;
+    min-height: 48px;
+  }
+
+  /* En una sola columna el desorden va de costado, para no desparejar los renglones. */
+  :global(.js) .nivel--aire .habilidad:nth-child(3n + 2) {
+    left: 22px;
+  }
+
+  :global(.js) .nivel--aire .habilidad:nth-child(3n) {
+    left: 9px;
+  }
+
+  /* Sin WebGL (o si algo falla) no quedan huecos donde irían las piedras. */
+  .entrenamiento.sin-piedras .habilidad {
+    display: flex;
+    min-height: 0;
+    top: 0;
+    left: 0;
+  }
+
+  .entrenamiento.sin-piedras .habilidad__roca,
+  /* Un lienzo que perdió su contexto puede quedar blanco y tapar la sección. */
+  .entrenamiento.sin-piedras .entrenamiento__lienzo {
+    display: none;
+  }
+
+  .entrenamiento.sin-piedras .grupo__piedras {
+    gap: 6px;
   }
 
   @media (min-width: 48em) {
-    .nivel__fila {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-      align-items: baseline;
+    .niveles {
+      --px: 1px;
+    }
+
+    /* Las pilas de un nivel se apoyan a la misma altura. */
+    .nivel__grupos--varios {
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+      align-items: end;
+    }
+
+    :global(.js) .nivel--aire .habilidad:nth-child(3n + 2) {
+      top: 16px;
+      left: 0;
+    }
+
+    :global(.js) .nivel--aire .habilidad:nth-child(3n) {
+      top: -8px;
+      left: 0;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .niveles {
+      --px: 1.12px;
+    }
+
+    .nivel__grupos--varios {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .nivel--toolkit .nivel__contenido {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 72px;
+      align-items: end;
     }
   }
 </style>

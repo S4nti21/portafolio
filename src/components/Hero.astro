@@ -18,17 +18,15 @@ const [nombre = perfil.nombre, ...apellidos] = perfil.nombre.split(' ');
         <span class="hero__linea hero__linea--nombre">{nombre}</span>
         <span class="hero__linea hero__linea--apellido">{apellidos.join(' ')}</span>
       </h1>
-      <Sable variante="hero" />
-      <div class="hero__pie">
-        <p class="hero__presentacion">{hero.presentacion}</p>
-        <div class="hero__acciones">
-          <a class="boton boton--primario" href={ruta('/#misiones')}>
-            {hero.botonPrincipal}
-          </a>
-          <a class="enlace" href={ruta('/#contacto')}>
-            {hero.botonSecundario}
-          </a>
-        </div>
+      <Sable />
+      {/* Atajos para pantallas sin menú: desde 64em los links están en la barra (ver Nav). */}
+      <div class="hero__acciones">
+        <a class="boton boton--primario" href={ruta('/#misiones')}>
+          {hero.botonPrincipal}
+        </a>
+        <a class="enlace" href={ruta('/#contacto')}>
+          {hero.botonSecundario}
+        </a>
       </div>
     </div>
   </div>
@@ -84,39 +82,27 @@ const [nombre = perfil.nombre, ...apellidos] = perfil.nombre.split(' ');
     margin-top: clamp(20px, 3.2cqi, 40px);
   }
 
-  .hero__pie {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
-    margin-top: clamp(24px, 2.4cqi, 32px);
-  }
-
-  .hero__presentacion {
-    max-width: 52ch;
-    font-size: clamp(19px, 1.9vw, 25px);
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--color-texto);
-  }
-
   .hero__acciones {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 28px;
+    margin-top: clamp(24px, 2.4cqi, 32px);
   }
 
-  @media (min-width: 56em) {
-    .hero__pie {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 40px;
+  /*
+   * Con el menú a la vista (mismo corte que en Nav.astro) los botones sobran. Su lugar queda
+   * libre: un bloque vacío ocupa lo que medía esa franja (su margen y dos líneas de texto).
+   */
+  @media (min-width: 64em) {
+    .hero__acciones {
+      display: none;
     }
 
-    .hero__acciones {
-      flex: none;
+    .hero__bloque::after {
+      content: '';
+      display: block;
+      height: calc(clamp(24px, 2.4cqi, 32px) + 2.8 * clamp(19px, 1.9vw, 25px));
     }
   }
 </style>

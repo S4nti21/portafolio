@@ -12,18 +12,15 @@ const misiones = await obtenerMisiones();
       {perfil.secciones.misiones.titulo}
     </h2>
     {misiones.length > 0 ? (
-      <>
-        <p class="misiones__bajada">{perfil.misiones.bajada}</p>
-        <ol class="misiones">
-          {misiones.map((mision) => (
-            <li>
-              <TarjetaMision mision={mision} />
-            </li>
-          ))}
-        </ol>
-      </>
+      <ol class="misiones">
+        {misiones.map((mision) => (
+          <li>
+            <TarjetaMision mision={mision} />
+          </li>
+        ))}
+      </ol>
     ) : (
-      <p class="misiones__bajada">Nuevas misiones en preparación.</p>
+      <p class="misiones__vacio">Nuevas misiones en preparación.</p>
     )}
   </div>
 </section>
@@ -38,7 +35,7 @@ const misiones = await obtenerMisiones();
     list-style: none;
   }
 
-  .misiones__bajada {
+  .misiones__vacio {
     max-width: 52ch;
     margin-top: 18px;
     font-size: clamp(18px, 1.5vw, 21px);

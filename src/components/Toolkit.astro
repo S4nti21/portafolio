@@ -1,0 +1,92 @@
+---
+import { ICONOS } from '../data/iconos';
+import type { Herramienta } from '../data/perfil';
+
+interface Props {
+  titulo: string;
+  herramientas: Herramienta[];
+}
+
+const { titulo, herramientas } = Astro.props;
+---
+
+<div class="toolkit" data-grupo>
+  <h4 class="toolkit__titulo">{titulo}</h4>
+  <ul class="toolkit__grilla">
+    {herramientas.map((herramienta) => (
+      <li class="toolkit__tarjeta" data-flota>
+        <svg
+          class="toolkit__icono"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+          set:html={ICONOS[herramienta.icono]}
+        />
+        <span>{herramienta.nombre}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .toolkit {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .toolkit__titulo {
+    font-family: var(--font-titulo);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--color-dorado);
+  }
+
+  .toolkit__grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 30em) {
+    .toolkit__grilla {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .toolkit__grilla {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .toolkit__tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 14px;
+    border: 1px solid var(--borde-14);
+    border-radius: var(--radio);
+    background: var(--color-tarjeta);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* El dibujo (data/iconos.ts) es solo trazo y toma el color de la energía elegida. */
+  .toolkit__icono {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--acc);
+  }
+</style>
