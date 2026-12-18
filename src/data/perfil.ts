@@ -227,7 +227,7 @@ export const perfil: Perfil = {
       'Santiago Weidmann ya es Técnico Superior en Desarrollo de Software. Ahora empieza la Licenciatura en Ciberseguridad, para aprender también a defender lo que construye.',
   },
   seo: {
-    titulo: 'Santiago Weidmann · Desarrollador de Software Jr. (Java · React)',
+    titulo: 'Santiago Weidmann',
     descripcion:
       'Portafolio de Santiago Weidmann, desarrollador de software Jr. en Santa Fe, Argentina. Aplicaciones web con Java, Spring, React y JavaScript.',
   },
